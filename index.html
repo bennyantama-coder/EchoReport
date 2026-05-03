@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1e33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Echo Pro v33">
+<link rel="manifest" href="manifest.json">
+<title>Echo Report Professional v33 Full Production</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fb;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a}.app{max-width:1020px;margin:auto;min-height:100vh;background:white}.top{background:linear-gradient(135deg,#0b1e33,#155e75);color:white;padding:20px}.top h1{margin:0;font-size:1.35rem}.top p{margin:.45rem 0 0;color:#dbeafe;font-size:.86rem;line-height:1.45}.wrap{padding:14px}.card{border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin-bottom:12px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.04)}.hint{background:#ecfdf5;border:1px solid #bbf7d0;color:#14532d;border-radius:16px;padding:12px;font-size:.84rem;line-height:1.45}.warnbox{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:16px;padding:12px;font-size:.84rem;line-height:1.45}label{display:block;font-size:.78rem;font-weight:900;color:#475569;margin:8px 0 5px}input,select,textarea{width:100%;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px 12px;font-size:.96rem;background:white}textarea{min-height:78px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.btn{border:0;border-radius:14px;padding:12px 14px;font-weight:900;background:#0b1e33;color:white;width:100%;font-size:.95rem}.btn2{background:#e2e8f0;color:#0f172a}.btn3{background:#155e75;color:white}.result{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;font-size:.88rem;line-height:1.55;margin-top:10px}.error{background:#fee2e2;border-color:#fecaca;color:#991b1b}.ok{background:#dcfce7;border-color:#bbf7d0;color:#166534}.footer{padding:14px;text-align:center;color:#64748b;font-size:.72rem}.small{font-size:.78rem;color:#64748b;line-height:1.4}.rowbtn{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.hidden{display:none}@media(max-width:760px){.grid2,.grid3,.grid4,.rowbtn{grid-template-columns:1fr}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><h1>🫀 Echo Report Professional v33 Full Production</h1><p>Auto-input dari teks/report/gambar, auto-interpretasi, edit manual kesimpulan, dan generate .docx dari template Word asli.</p></div>
+<div class="wrap">
+<div class="hint"><b>v33:</b> jenis kelamin lengkap, katup aorta terstruktur, fungsi diastolik, sorting katup, kesimpulan final editable, auto-refresh, lock kesimpulan manual, import report text, dan OCR multiple images.</div>
+
+<div class="card">
+<div class="grid2">
+<div><label>Rumah Sakit</label>
+<select id="rumah_sakit" onchange="syncTemplateSelection()">
+<option value="yarsi">RSI Ibnu Sina YARSI Payakumbuh</option>
+<option value="adnaan">RSUD dr. Adnaan WD Payakumbuh</option>
+</select></div>
+<div><label>Template</label>
+<select id="template_file" onchange="syncTemplateSelection()">
+<option value="template_yarsi_echo_dewasa.docx" data-rs="yarsi">Echo Dewasa - YARSI</option>
+<option value="template_adnaan_echo_dewasa.docx" data-rs="adnaan">Echo Dewasa - RSUD Adnaan WD</option>
+</select></div>
+</div>
+<div class="small" id="templateInfo">Template aktif: Echo Dewasa - YARSI.</div>
+</div>
+
+<div class="card">
+<h3>Clinical Template</h3>
+<div class="grid2">
+<div><label>Pola Laporan</label>
+<select id="clinical_type" onchange="applyClinicalType(true)">
+<option value="auto">Auto dari parameter</option>
+<option value="manual">Manual - isi parameter sendiri</option>
+<option value="normal">Normal</option>
+<option value="chf">CHF / Heart Failure</option>
+<option value="valve">Kelainan Katup</option>
+<option value="pericard">Perikarditis</option>
+</select></div>
+<div><label>Aksi</label>
+<div class="grid2">
+<button class="btn btn3" onclick="applyFullPreset()">Isi Template Otomatis</button>
+<button class="btn btn2" onclick="applyClinicalType(true)">Apply Kesimpulan Saja</button>
+</div></div>
+</div>
+<div class="small"><b>Manual:</b> kesimpulan final tidak akan diganti otomatis. <b>Auto:</b> kesimpulan mengikuti angka. Normal/CHF/Valve/Perikarditis mengikuti pola laporan contoh Anda.</div>
+</div>
+
+<div class="card">
+<h3>Import Data</h3>
+<label>Mode Import</label>
+<select id="importMode" onchange="toggleImportMode()">
+<option value="none">Tidak pakai import</option>
+<option value="text">Import dari teks/report mesin echo</option>
+<option value="image">Import dari gambar via OCR</option>
+</select>
+
+<div id="importTextBox" class="hidden">
+<label>Paste teks report mesin echo</label>
+<textarea id="reportText" placeholder="Paste report dari mesin echo di sini..."></textarea>
+<button class="btn btn3" onclick="parseReportText()">Ambil angka dari teks</button>
+</div>
+
+<div id="importImageBox" class="hidden">
+<label>Upload gambar/report echo (bisa multiple)</label>
+<input id="ocrImages" type="file" accept="image/*" multiple>
+<div class="small">OCR gambar butuh internet saat pertama kali dipakai karena engine OCR dimuat online. Pilih beberapa gambar sekaligus bila data tersebar di beberapa halaman/capture.</div>
+<button class="btn btn3" onclick="ocrMultipleImages()">OCR multiple images → ambil angka</button>
+</div>
+<div id="importStatus" class="result">Import bersifat bantu. Semua angka tetap harus direview/edit manual sebelum generate.</div>
+</div>
+
+<div class="card"><h3>Data Pasien</h3>
+<div class="grid3">
+<div><label>Nama</label><input id="nama" placeholder="Budi Santoso"></div>
+<div><label>Umur</label><input id="umur" placeholder="68"></div>
+<div><label>Jenis Kelamin</label><select id="jenis_kelamin"><option>Laki-laki</option><option>Perempuan</option></select></div>
+</div>
+<div class="grid3">
+<div><label>No. RM</label><input id="no_rm" placeholder="00234567"></div>
+<div><label>Tanggal Pemeriksaan</label><input id="tgl_periksa" type="date"></div>
+<div><label>Diagnosis</label><input id="diagnosis" placeholder="CHF, HHD"></div>
+</div>
+</div>
+
+<div class="card"><h3>Parameter Echo</h3>
+<div class="grid4">
+<div><label>Aorta (mm)</label><input id="aorta" placeholder="2.2"></div>
+<div><label>LA (mm)</label><input id="la" placeholder="4.5"></div>
+<div><label>LV EDD (mm)</label><input id="lv_edd" placeholder="5.6"></div>
+<div><label>LV ESD (mm)</label><input id="lv_esd" placeholder="4.2"></div>
+<div><label>EF (%)</label><input id="ef" type="number" placeholder="38"></div>
+<div><label>IVSD (mm)</label><input id="ivsd" placeholder="1.3"></div>
+<div><label>RWT</label><input id="rwt" type="number" step=".01" placeholder="0.46"></div>
+<div><label>IVSS (mm)</label><input id="ivss" placeholder="1.2"></div>
+<div><label>LVMI</label><input id="lvmi" type="number" placeholder="142"></div>
+<div><label>LVPW Diastolic (mm)</label><input id="lvpw" placeholder="1.2"></div>
+<div><label>eRAP</label><input id="erap" placeholder="12"></div>
+<div><label>TAPSE (mm)</label><input id="tapse" type="number" step=".1" placeholder="1.5"></div>
+</div>
+</div>
+
+<div class="card"><h3>Interpretasi: opsi cepat + manual</h3>
+<div class="grid2">
+<div>
+<label>Dimensi Ruang Jantung</label>
+<select id="dimensiPreset" onchange="applyPreset('dimensiPreset','dimensi')">
+<option value="">Manual / kosong</option><option>dbn</option><option>LA dilatasi</option><option>RA, RV dilatasi</option><option>LV dilatasi</option><option>RA, RV, LA dilatasi</option>
+</select><input id="dimensi" placeholder="RA, RV dilatasi">
+</div>
+<div>
+<label>Segmentasi</label>
+<select id="segmentasiPreset" onchange="applyPreset('segmentasiPreset','segmentasi')">
+<option value="">Manual / kosong</option><option>Global normokinetik</option><option>Hipokinetik anterior, segmen lain normokinetik</option><option>Hipokinetik inferior, segmen lain normokinetik</option><option>Global hipokinetik</option>
+</select><input id="segmentasi" placeholder="Hipokinetik anterior dan inferior">
+</div>
+</div>
+
+<div class="grid2">
+<div><label>LVH</label>
+<select id="lvhMode"><option value="auto">Auto dari LVMI + RWT + gender</option><option value="(-)">(-)</option><option>LVH (+) konsentrik hipertrofi</option><option>LVH (+) konsentrik remodelling</option><option>LVH (+) eksentrik hipertrofi</option><option>LVH (+) eksentrik remodelling</option><option value="manual">Manual</option></select>
+<input id="lvhManual" placeholder="Isi manual bila pilih Manual"></div>
+<div><label>Kontraktilitas LV</label><input id="kontrak_lv" placeholder="Auto, bisa diedit setelah preview"></div>
+</div>
+<div class="grid2">
+<div><label>Kontraktilitas RV</label><input id="kontrak_rv" placeholder="Auto, bisa diedit setelah preview"></div>
+<div><label>Kontraktilitas RV - Kesimpulan</label><input id="kontraktilitas_rv" placeholder="Auto tanpa nilai TAPSE"></div>
+</div>
+</div>
+
+<div class="card"><h3>Katup & Doppler</h3>
+<h4>Katup Aorta Terstruktur</h4>
+<div class="grid4">
+<div><label>Jumlah kuspis</label><select id="aorta_kuspis" onchange="syncAorticValve()"><option value="3 kuspis">3 kuspis</option><option value="2 kuspis">2 kuspis / bikuspid</option></select></div>
+<div><label>Kalsifikasi</label><select id="aorta_calc" onchange="syncAorticValve()"><option value="(-)">(-)</option><option value="(+)">(+)</option></select></div>
+<div><label>AR</label><select id="ar_status" onchange="syncAorticValve()"><option value="none">Tidak ada AR</option><option value="yes">Ada AR</option></select></div>
+<div><label>AR PHT (ms)</label><input id="ar_pht" inputmode="decimal" placeholder="480" oninput="syncAorticValve()"></div>
+</div>
+<label>Katup Aorta (hasil / manual)</label><textarea id="katup_aorta" placeholder="3 kuspis, kalsifikasi (+)&#10;AR PHT 480 ms&#10;Ao Vmax 1.4 m/s"></textarea>
+
+<h4>Katup Mitral Terstruktur</h4>
+<div class="grid4">
+<div><label>Mekanisme</label><select id="mitral_mechanism" onchange="syncMitralValve()"><option value="">Kosong</option><option value="tethering">tethering</option><option value="flail">flail</option><option value="tenting">tenting</option><option value="prolaps">prolaps</option><option value="manual">manual</option></select></div>
+<div><label>Leaflet</label><select id="mitral_leaflet" onchange="syncMitralValve()"><option value="">Kosong</option><option value="AML">AML</option><option value="PML">PML</option><option value="AML-PML">AML-PML</option></select></div>
+<div><label>Manual mekanisme</label><input id="mitral_manual" placeholder="misal: restricted posterior leaflet" oninput="syncMitralValve()"></div>
+<div><label>MR VC (cm)</label><input id="mr_vc" inputmode="decimal" placeholder="0.3" oninput="syncMitralValve()"></div>
+</div>
+<div class="grid2">
+<div><label>MVA VTI (cm²)</label><input id="mva_vti" inputmode="decimal" placeholder="1.2" oninput="syncMitralValve()"></div>
+<div><label>MVA Planimetri (cm²)</label><input id="mva_plan" inputmode="decimal" placeholder="1.4" oninput="syncMitralValve()"></div>
+</div>
+<label>Katup Mitral (hasil / manual)</label><textarea id="katup_mitral" placeholder="tethering AML-PML&#10;MR VC 0.3 cm&#10;MVA rerata 1.30 cm²"></textarea>
+
+<h4>Katup Trikuspid Terstruktur</h4>
+<div class="grid2">
+<div><label>TR Vmax (m/s)</label><input id="tr_vmax" inputmode="decimal" placeholder="3.0" oninput="syncTricuspidValve()"></div>
+<div><label>TVG (mmHg, auto)</label><input id="tvg" readonly placeholder="36"></div>
+</div>
+<label>Katup Trikuspid (hasil / manual)</label><textarea id="katup_trikuspid" placeholder="TR Vmax 3.0 m/s&#10;TVG 36 mmHg"></textarea>
+
+<h4>Katup Pulmonal Terstruktur</h4>
+<div class="grid2">
+<div><label>Gradient PR (mmHg)</label><input id="pr_gradient" inputmode="decimal" placeholder="20" oninput="syncPulmonalValve()"></div>
+<div><label>Vmax PS (m/s)</label><input id="ps_vmax" inputmode="decimal" placeholder="3.5" oninput="syncPulmonalValve()"></div>
+</div>
+<label>Katup Pulmonal (hasil / manual)</label><textarea id="katup_pulmonal" placeholder="PR gradient 20 mmHg&#10;PS Vmax 3.5 m/s"></textarea>
+
+<div class="grid2">
+<div><label>Katup Summary / Kesimpulan Katup</label><textarea id="katup_summary" placeholder="Auto, bisa diedit setelah preview"></textarea></div>
+<div class="small"><b>Catatan:</b> semua input katup boleh dikosongkan. Jika kosong, tidak akan dipaksa masuk kesimpulan.</div>
+</div>
+<div class="grid4">
+<div><label>E/A</label><input id="ea" placeholder="1.8"></div>
+<div><label>DT</label><input id="dt" placeholder="0.18"></div>
+<div><label>E/e’ average</label><input id="ee" type="number" step=".1" placeholder="22"></div>
+<div><label>Ao Vmax</label><input id="ao_vmax" placeholder="1.4"></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Auto Refresh</h3>
+<div class="grid2">
+<label style="display:flex;align-items:center;gap:8px;font-size:.9rem;color:#0f172a"><input id="autoRefresh" type="checkbox" checked style="width:auto"> Auto refresh interpretasi saat parameter berubah</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:.9rem;color:#0f172a"><input id="lockConclusion" type="checkbox" style="width:auto"> Lock kesimpulan manual</label>
+</div>
+<div class="small">Jika Lock aktif, perubahan EF/TAPSE/LVMI/katup tidak akan menimpa kesimpulan final yang sudah diedit manual.</div>
+</div>
+
+<div class="card">
+<h3>Kesimpulan Final</h3>
+<div class="warnbox">Klik <b>Preview</b> untuk membuat kesimpulan otomatis, lalu edit manual di kotak ini sebelum generate.</div>
+<label>Kesimpulan final yang masuk ke Word</label>
+<textarea id="kesimpulan_final" style="min-height:180px" placeholder="- Fungsi sistolik global LV ...&#10;- LVH ...&#10;- MR ..."></textarea>
+</div>
+
+<div class="card">
+<h3>Preview Laporan</h3>
+<div class="small">Preview ini menampilkan data yang akan masuk ke template Word asli. Setelah sesuai, klik Generate .docx.</div>
+<div id="reportPreview" class="result">Belum ada preview. Klik <b>Isi Template Otomatis</b> atau <b>Preview</b>.</div>
+</div>
+
+<div class="card">
+<h3>Output Profesional</h3>
+<div class="grid2">
+<div><label>Nama file otomatis</label><input id="filePrefix" value="Echo_Dewasa_YARSI" placeholder="Echo_Dewasa_YARSI"></div>
+<div><label>Format nama file</label><select id="fileFormat"><option value="nama_rm_tanggal">Nama + RM + Tanggal</option><option value="rm_nama">RM + Nama</option><option value="nama_saja">Nama saja</option></select></div>
+</div>
+<div class="warnbox"><b>iPhone:</b> setelah generate, Safari bisa membuka file dulu. Tap <b>Share</b> → <b>Save to Files</b> atau <b>Open in Word</b>.</div>
+</div>
+
+<div class="card">
+<div class="rowbtn">
+<button class="btn btn2" onclick="fillSample()">Isi contoh</button>
+<button class="btn btn2" onclick="previewData()">Preview</button>
+<button class="btn btn2" onclick="refreshConclusion()">Reset pasien baru</button>
+<button class="btn" onclick="generateDocx()">Generate .docx</button>
+</div>
+<div id="status" class="result">Siap. Klik preview dulu, edit kesimpulan manual bila perlu, lalu generate.</div>
+</div>
+</div>
+<div class="footer">Echo Report Professional v33 Full Production - YARSI Echo Dewasa</div>
+</div>
+
+<script>
+
+// ===== v33 FIX: missing contractility + auto summary + final Word preview =====
+function getKontrakLV(){
+  const ef = num("ef");
+  if(ef===null) return "";
+  if(ef >= 55) return `Baik, EF ${ef} %`;
+  if(ef >= 45) return `Menurun ringan, EF ${ef} %`;
+  if(ef >= 30) return `Menurun sedang, EF ${ef} %`;
+  return `Menurun berat, EF ${ef} %`;
+}
+
+function getFungsiSistolikLV(){
+  const ef = num("ef");
+  if(ef===null) return "";
+  if(ef >= 55) return `Fungsi sistolik global LV baik, EF ${ef} %`;
+  if(ef >= 45) return `Fungsi sistolik global LV menurun ringan, EF ${ef} %`;
+  if(ef >= 30) return `Fungsi sistolik global LV menurun sedang, EF ${ef} %`;
+  return `Fungsi sistolik global LV menurun berat, EF ${ef} %`;
+}
+
+function getKontrakRV(){
+  const tapse = num("tapse");
+  if(tapse===null) return "";
+  return tapse >= 1.7 ? `Baik, TAPSE ${tapse} cm` : `Menurun, TAPSE ${tapse} cm`;
+}
+
+function getKontrakRVConclusion(){
+  const tapse = num("tapse");
+  if(tapse===null) return "";
+  return tapse >= 1.7 ? "Kontraktilitas RV baik" : "Kontraktilitas RV menurun";
+}
+
+function uniqueSummaryLines(arr){
+  const seen = new Set();
+  return arr.map(x => String(x||"").trim()).filter(x => {
+    if(!x || seen.has(x)) return false;
+    seen.add(x);
+    return true;
+  });
+}
+
+function buildAutoSummaryFinal(){
+  if(typeof updateClinicalCalculatedFields === "function") updateClinicalCalculatedFields();
+
+  const lines = [];
+  const dimensi = val("dimensi");
+  const sistolik = getFungsiSistolikLV();
+  const segmentasi = val("segmentasi");
+  const lvh = (typeof getLVH === "function") ? getLVH() : "";
+  const diastolic = (typeof getDiastolicGrade === "function") ? getDiastolicGrade() : "";
+  const valves = (typeof getValveItems === "function") ? getValveItems() : [];
+  const rv = getKontrakRVConclusion();
+
+  if(dimensi && dimensi !== "dbn") lines.push(dimensi);
+  if(sistolik) lines.push(sistolik);
+  if(segmentasi) lines.push(segmentasi);
+
+  if(lvh && lvh !== "(-)" && lvh !== "LVH (-)") {
+    if(diastolic && diastolic !== "fungsi diastolic LV normal" && diastolic !== "fungsi diastolik LV normal") lines.push(`${lvh} dengan ${diastolic}`);
+    else lines.push(lvh);
+  } else if(diastolic && diastolic !== "fungsi diastolic LV normal" && diastolic !== "fungsi diastolik LV normal") {
+    lines.push(diastolic.charAt(0).toUpperCase() + diastolic.slice(1));
+  }
+
+  if(valves && valves.length) valves.forEach(v => lines.push(String(v).replace(/^-\\s*/,"")));
+  else lines.push("Katup - katup baik");
+
+  if(rv) lines.push(rv);
+  return uniqueSummaryLines(lines).map(x => "- " + x).join("\\n");
+}
+
+function forceFinalization(){
+  if(typeof syncAorticValve === "function") syncAorticValve();
+  if(typeof updateClinicalCalculatedFields === "function") updateClinicalCalculatedFields();
+
+  if(document.getElementById("kontrak_lv")) set("kontrak_lv", getKontrakLV());
+  if(document.getElementById("kontrak_rv")) set("kontrak_rv", getKontrakRV());
+  if(document.getElementById("kontraktilitas_rv")) set("kontraktilitas_rv", getKontrakRVConclusion());
+
+  const type = (typeof getClinicalType === "function") ? getClinicalType() : "auto";
+  const locked = document.getElementById("lockConclusion") && document.getElementById("lockConclusion").checked;
+
+  if(type === "manual"){
+    if(!val("kesimpulan_final")) set("kesimpulan_final", buildAutoSummaryFinal());
+  } else if(!locked || !val("kesimpulan_final")){
+    set("kesimpulan_final", buildAutoSummaryFinal());
+  }
+}
+
+function renderWordPreviewFinal(){
+  forceFinalization();
+
+  const safe = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const fmtDate = (typeof formatDate==="function") ? formatDate(val("tgl_periksa")) : val("tgl_periksa");
+  const rs = (val("rumah_sakit")==="adnaan") ? "RSUD dr. Adnaan WD Payakumbuh" : "RSI Ibnu Sina YARSI Payakumbuh";
+  const template = (typeof activeTemplateFile==="function") ? activeTemplateFile() : "";
+
+  const mm = id => (typeof cmToMmValue==="function") ? cmToMmValue(val(id)) : val(id);
+
+  const rows = `
+    <b>${safe(rs)}</b><br>
+    <b>Template Word:</b> ${safe(template)}<br>
+    <hr>
+    <b>Nama:</b> ${safe(val("nama"))}<br>
+    <b>Umur:</b> ${safe(val("umur"))} th<br>
+    <b>Jenis Kelamin:</b> ${safe(val("jenis_kelamin"))}<br>
+    <b>No. RM:</b> ${safe(val("no_rm"))}<br>
+    <b>Tanggal Pemeriksaan:</b> ${safe(fmtDate)}<br>
+    <b>Diagnosis:</b> ${safe(val("diagnosis"))}<br>
+    <hr>
+    <b>Aorta:</b> ${safe(mm("aorta"))} mm<br>
+    <b>Left Atrium:</b> ${safe(mm("la"))} mm<br>
+    <b>LV EDD:</b> ${safe(mm("lv_edd"))} mm<br>
+    <b>LV ESD:</b> ${safe(mm("lv_esd"))} mm<br>
+    <b>EF:</b> ${safe(val("ef"))} %<br>
+    <b>IVSD:</b> ${safe(mm("ivsd"))} mm<br>
+    <b>RWT:</b> ${safe(val("rwt"))}<br>
+    <b>LVMI:</b> ${safe(val("lvmi"))}<br>
+    <b>LVPW Diastolic:</b> ${safe(mm("lvpw"))} mm<br>
+    <b>eRAP:</b> ${safe(val("erap"))}<br>
+    <b>TAPSE:</b> ${safe(mm("tapse"))} mm<br>
+    <hr>
+    <b>Dimensi Ruang Jantung:</b><br>${safe(val("dimensi")).replace(/\\n/g,"<br>")}<br>
+    <b>LVH:</b><br>${safe((typeof getLVH==="function") ? getLVH() : "").replace(/\\n/g,"<br>")}<br>
+    <b>Kontraktilitas LV:</b><br>${safe(val("kontrak_lv") || getKontrakLV()).replace(/\\n/g,"<br>")}<br>
+    <b>Kontraktilitas RV:</b><br>${safe(val("kontrak_rv") || getKontrakRV()).replace(/\\n/g,"<br>")}<br>
+    <b>Segmentasi:</b><br>${safe(val("segmentasi")).replace(/\\n/g,"<br>")}<br>
+    <hr>
+    <b>Katup Aorta:</b><br>${safe(val("katup_aorta")).replace(/\\n/g,"<br>")}<br>
+    <b>Katup Mitral:</b><br>${safe(val("katup_mitral")).replace(/\\n/g,"<br>")}<br>
+    <b>Katup Trikuspid:</b><br>${safe(val("katup_trikuspid")).replace(/\\n/g,"<br>")}<br>
+    <b>Katup Pulmonal:</b><br>${safe(val("katup_pulmonal")).replace(/\\n/g,"<br>")}<br>
+    <hr>
+    <b>Doppler:</b><br>
+    E/A: ${safe(val("ea"))}<br>
+    DT: ${safe(val("dt"))}<br>
+    E/e’ average: ${safe(val("ee"))}<br>
+    Ao Vmax: ${safe(val("ao_vmax"))}<br>
+    <hr>
+    <b>Auto Summary / Kesimpulan Final:</b><br>
+    ${safe(val("kesimpulan_final")).replace(/\\n/g,"<br>")}
+  `;
+
+  let box = document.getElementById("reportPreview");
+  if(!box){
+    box = document.createElement("div");
+    box.id = "reportPreview";
+    box.className = "result";
+    const status = document.getElementById("status");
+    if(status && status.parentNode) status.parentNode.insertBefore(box, status);
+    else document.body.appendChild(box);
+  }
+  box.innerHTML = rows;
+}
+
+
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+function val(id){return document.getElementById(id)?.value||""}
+function set(id,x){document.getElementById(id).value=x||""}
+function num(id){let x=parseFloat(val(id));return isNaN(x)?null:x}
+
+function cmToMmValue(x){
+  if(x === null || x === undefined || String(x).trim()==="") return "";
+  let n = parseFloat(String(x).replace(",","."));
+  if(isNaN(n)) return "";
+  return (n*10).toFixed(1).replace(/\.0$/,"");
+}
+function setCm(id,cm){ if(document.getElementById(id)) set(id,cm); }
+function getRWTCalculated(){
+  const lvpw = num("lvpw");
+  const lvdd = num("lv_edd");
+  if(lvpw===null || lvdd===null || lvdd===0) return "";
+  return ((2*lvpw)/lvdd).toFixed(2);
+}
+function refreshRWT(){
+  const x = getRWTCalculated();
+  if(x && document.getElementById("rwt")) set("rwt",x);
+  return x;
+}
+function lvmiThreshold(){
+  return getGenderShort()==="P" ? 95 : 115;
+}
+function getLVHAuto(){
+  refreshRWT();
+  const lvmi=num("lvmi"), rwt=num("rwt");
+  if(lvmi===null || rwt===null) return "";
+  const highMass = lvmi > lvmiThreshold();
+  const highRwt = rwt > 0.42;
+  if(!highMass && !highRwt) return "LVH (-)";
+  if(!highMass && highRwt) return "LVH (+) konsentrik remodelling";
+  if(highMass && highRwt) return "LVH (+) konsentrik hipertrofi";
+  if(highMass && !highRwt) return "LVH (+) eksentrik hipertrofi";
+  return "";
+}
+function getDiastolicGradeAuto(){
+  const ee=num("ee"), ea=num("ea"), dt=num("dt");
+  if(ee===null && ea===null && dt===null) return "";
+  if(ea!==null && ea>=2 && (dt===null || dt<0.16)) return "fungsi diastolic LV gangguan restriktif (Grade III)";
+  if(ee!==null && ee>=14){
+    if(ea!==null && ea>=2) return "fungsi diastolic LV gangguan restriktif (Grade III)";
+    return "fungsi diastolic LV gangguan kompliens (Grade II)";
+  }
+  if(ea!==null && ea<0.8) return "fungsi diastolic LV gangguan relaksasi (Grade I)";
+  if(ee!==null && ee>=10 && ee<14) return "fungsi diastolic LV gangguan relaksasi (Grade I)";
+  if(ee!==null && ee<10) return "fungsi diastolic LV normal";
+  return "";
+}
+
+function cleanNumber(x){
+  if(x===null || x===undefined) return null;
+  const n=parseFloat(String(x).replace(",",".").replace(/[^0-9.]/g,""));
+  return isNaN(n)?null:n;
+}
+function fmtNum(x,d=2){
+  if(x===null || x===undefined || isNaN(x)) return "";
+  return Number(x).toFixed(d).replace(/\.0+$/,"").replace(/(\.\d*[1-9])0+$/,"$1");
+}
+function getMVAAverageFromInputsOrText(txt){
+  let vti=cleanNumber(val("mva_vti"));
+  let plan=cleanNumber(val("mva_plan"));
+  txt=txt||"";
+  if(vti===null){
+    vti=cleanNumber((txt.match(/(?:mva\s*)?\(?\s*vti\s*\)?\s*([0-9.,]+)/i)||[])[1]);
+  }
+  if(plan===null){
+    plan=cleanNumber((txt.match(/(?:mva\s*)?\(?\s*planimetri\s*\)?\s*([0-9.,]+)/i)||[])[1]);
+  }
+  if(vti!==null && plan!==null) return {value:(vti+plan)/2, vti, plan};
+  if(vti!==null) return {value:vti, vti, plan:null};
+  if(plan!==null) return {value:plan, vti:null, plan};
+  return {value:null, vti:null, plan:null};
+}
+function getMitralMechanismText(){
+  let mech=val("mitral_mechanism");
+  if(mech==="manual") mech=val("mitral_manual");
+  let leaflet=val("mitral_leaflet");
+  if(!mech) return "";
+  return (mech + (leaflet?" "+leaflet:"")).trim();
+}
+function syncMitralValve(){
+  const lines=[];
+  const mech=getMitralMechanismText();
+  const vc=cleanNumber(val("mr_vc"));
+  const mva=getMVAAverageFromInputsOrText("");
+  if(mech) lines.push(mech);
+  if(vc!==null) lines.push(`MR VC ${fmtNum(vc,2)} cm`);
+  if(mva.value!==null){
+    let detail="";
+    if(mva.vti!==null && mva.plan!==null) detail=` (VTI ${fmtNum(mva.vti,2)}, planimetri ${fmtNum(mva.plan,2)})`;
+    else if(mva.vti!==null) detail=` (VTI ${fmtNum(mva.vti,2)})`;
+    else if(mva.plan!==null) detail=` (planimetri ${fmtNum(mva.plan,2)})`;
+    lines.push(`MVA rerata ${fmtNum(mva.value,2)} cm²${detail}`);
+  }
+  if(lines.length) set("katup_mitral",lines.join("\n"));
+}
+function syncTricuspidValve(){
+  const vmax=cleanNumber(val("tr_vmax"));
+  if(vmax===null){ set("tvg",""); return; }
+  const tvg=4*vmax*vmax;
+  set("tvg",fmtNum(tvg,0));
+  set("katup_trikuspid",`TR Vmax ${fmtNum(vmax,2)} m/s\nTVG ${fmtNum(tvg,0)} mmHg`);
+}
+function syncPulmonalValve(){
+  const lines=[];
+  const pr=cleanNumber(val("pr_gradient"));
+  const ps=cleanNumber(val("ps_vmax"));
+  if(pr!==null) lines.push(`PR gradient ${fmtNum(pr,0)} mmHg`);
+  if(ps!==null) lines.push(`PS Vmax ${fmtNum(ps,2)} m/s`);
+  if(lines.length) set("katup_pulmonal",lines.join("\n"));
+}
+function syncAllValveStructured(){
+  syncAorticValve();
+  syncMitralValve();
+  syncTricuspidValve();
+  syncPulmonalValve();
+}
+function getValveItemsAuto(){
+  const grouped={mitral:[],aorta:[],trikuspid:[],pulmonal:[]};
+  const mitral=(val("katup_mitral")||"").toLowerCase();
+  const aorta=(val("katup_aorta")||"").toLowerCase();
+  const tricuspid=(val("katup_trikuspid")||"").toLowerCase();
+  const pulmonal=(val("katup_pulmonal")||"").toLowerCase();
+
+  // MITRAL REGURGITATION - VC
+  let mrVC=cleanNumber(val("mr_vc"));
+  if(mrVC===null) mrVC=cleanNumber((mitral.match(/vc\s*([0-9.,]+)/)||[])[1]);
+  if(mrVC!==null){
+    if(mrVC < 0.3) grouped.mitral.push("MR mild");
+    else if(mrVC < 0.7) grouped.mitral.push("MR moderate");
+    else grouped.mitral.push("MR severe");
+  } else if(mitral.includes("mr")){
+    if(mitral.includes("severe")) grouped.mitral.push("MR severe");
+    else if(mitral.includes("moderate")) grouped.mitral.push("MR moderate");
+    else if(mitral.includes("mild")) grouped.mitral.push("MR mild");
+  }
+
+  // MITRAL STENOSIS - average MVA VTI + planimetry if both available
+  const mva=getMVAAverageFromInputsOrText(mitral);
+  if(mva.value!==null){
+    if(mva.value > 1.5) grouped.mitral.push("MS mild");
+    else if(mva.value >= 1.0) grouped.mitral.push("MS moderate");
+    else grouped.mitral.push("MS severe");
+  }
+
+  // AORTIC REGURGITATION - PHT
+  let arPHT=cleanNumber(val("ar_pht"));
+  if(arPHT===null) arPHT=cleanNumber((aorta.match(/pht\s*([0-9.,]+)/)||[])[1]);
+  if(arPHT!==null){
+    if(arPHT > 500) grouped.aorta.push("AR mild");
+    else if(arPHT >= 200) grouped.aorta.push("AR moderate");
+    else grouped.aorta.push("AR severe");
+  } else if(aorta.includes("ar")){
+    if(aorta.includes("severe")) grouped.aorta.push("AR severe");
+    else if(aorta.includes("moderate")) grouped.aorta.push("AR moderate");
+    else if(aorta.includes("mild")) grouped.aorta.push("AR mild");
+  }
+
+  // AORTIC STENOSIS - Ao Vmax
+  let avVmax=cleanNumber(val("ao_vmax"));
+  if(avVmax===null) avVmax=cleanNumber((aorta.match(/(?:ao|av|aortic)?\s*vmax\s*([0-9.,]+)/)||[])[1]);
+  if(avVmax!==null){
+    if(avVmax < 3) grouped.aorta.push("AS mild");
+    else if(avVmax <= 4) grouped.aorta.push("AS moderate");
+    else grouped.aorta.push("AS severe");
+  }
+
+  // TRICUSPID REGURGITATION - TR Vmax + PH probability
+  let trVmax=cleanNumber(val("tr_vmax"));
+  if(trVmax===null) trVmax=cleanNumber((tricuspid.match(/tr\s*vmax\s*([0-9.,]+)/)||[])[1] || (tricuspid.match(/([0-9.,]+)\s*m\/s/)||[])[1]);
+  if(trVmax!==null){
+    if(trVmax > 3.4) grouped.trikuspid.push("TR severe, high probability PH");
+    else if(trVmax >= 2.9) grouped.trikuspid.push("TR moderate, intermediate probability PH");
+    else grouped.trikuspid.push("TR mild, low probability PH");
+  } else if(tricuspid.includes("tr")){
+    if(tricuspid.includes("severe")) grouped.trikuspid.push("TR severe, high probability PH");
+    else if(tricuspid.includes("moderate")) grouped.trikuspid.push("TR moderate, intermediate probability PH");
+    else if(tricuspid.includes("mild")) grouped.trikuspid.push("TR mild, low probability PH");
+  }
+
+  // TRICUSPID STENOSIS - mean gradient if typed in manual textarea
+  let tvMean=cleanNumber((tricuspid.match(/(?:mean|mg|gradient)\s*([0-9.,]+)/)||[])[1]);
+  if(tvMean!==null){
+    if(tvMean < 2) grouped.trikuspid.push("TS mild");
+    else if(tvMean <= 6) grouped.trikuspid.push("TS moderate");
+    else grouped.trikuspid.push("TS severe");
+  }
+
+  // PULMONARY REGURGITATION - PR gradient
+  let prGrad=cleanNumber(val("pr_gradient"));
+  if(prGrad===null) prGrad=cleanNumber((pulmonal.match(/pr\s*gradient\s*([0-9.,]+)/)||[])[1] || (pulmonal.match(/gradient\s*pr\s*([0-9.,]+)/)||[])[1]);
+  if(prGrad!==null){
+    if(prGrad < 10) grouped.pulmonal.push("PR mild");
+    else if(prGrad < 30) grouped.pulmonal.push("PR moderate");
+    else grouped.pulmonal.push("PR severe");
+  } else if(pulmonal.includes("pr")){
+    if(pulmonal.includes("severe")) grouped.pulmonal.push("PR severe");
+    else if(pulmonal.includes("moderate")) grouped.pulmonal.push("PR moderate");
+    else if(pulmonal.includes("mild")) grouped.pulmonal.push("PR mild");
+  }
+
+  // PULMONARY STENOSIS - PS Vmax
+  let psVmax=cleanNumber(val("ps_vmax"));
+  if(psVmax===null) psVmax=cleanNumber((pulmonal.match(/ps\s*vmax\s*([0-9.,]+)/)||[])[1] || (pulmonal.match(/vmax\s*([0-9.,]+)/)||[])[1]);
+  if(psVmax!==null){
+    if(psVmax < 3) grouped.pulmonal.push("PS mild");
+    else if(psVmax <= 4) grouped.pulmonal.push("PS moderate");
+    else grouped.pulmonal.push("PS severe");
+  }
+
+  const out=[];
+  if(grouped.mitral.length) out.push(grouped.mitral.join(", "));
+  if(grouped.aorta.length) out.push(grouped.aorta.join(", "));
+  if(grouped.trikuspid.length) out.push(grouped.trikuspid.join(", "));
+  if(grouped.pulmonal.length) out.push(grouped.pulmonal.join(", "));
+  return out;
+}
+function updateClinicalCalculatedFields(){
+  syncAllValveStructured();
+  refreshRWT();
+  set("kontrak_lv",getKontrakLV());
+  set("kontrak_rv",getKontrakRV());
+  set("kontraktilitas_rv",getKontrakRVConclusion());
+  const valves=getValveItemsAuto();
+  set("katup_summary", valves.length ? valves.map(x=>"- "+x).join("\\n") : "- Katup - katup baik");
+}
+
+function applyPreset(sel,input){if(val(sel))set(input,val(sel))}
+function formatDate(d){if(!d)return"";let a=d.split("-");return a[2]+"/"+a[1]+"/"+a[0]}
+function toggleImportMode(){document.getElementById("importTextBox").classList.toggle("hidden",val("importMode")!=="text");document.getElementById("importImageBox").classList.toggle("hidden",val("importMode")!=="image")}
+function syncAorticValve(){
+  let out=`${val("aorta_kuspis")}, kalsifikasi ${val("aorta_calc")}`;
+  if(val("ar_status")==="yes" && val("ar_pht")) out+=`
+AR PHT ${val("ar_pht")} ms`;
+  else if(val("ar_status")==="yes") out+=`
+AR`;
+  if(val("ao_vmax")) out+=`
+Ao Vmax ${val("ao_vmax")} m/s`;
+  set("katup_aorta",out);
+}
+function getLVHConclusion(){let lvh=getLVH(),d=getDiastolic();if(!lvh||lvh==="(-)")return d?`Tidak tampak LVH, ${d}`:"(-)";return d?`${lvh} dengan ${d}`:lvh}
+
+function getDiastolicGrade(){
+  return getDiastolicGradeAuto();
+}
+
+function getClinicalType(){
+  const el = document.getElementById("clinical_type");
+  return el ? el.value : "auto";
+}
+
+
+function setIfExists(id,x){
+  if(document.getElementById(id)) set(id,x);
+}
+
+function setCommonEchoDefaults(){
+  setIfExists("aorta","22");
+  setIfExists("lv_esd","42");
+  setIfExists("ivsd","13");
+  setIfExists("rwt","0.46");
+  setIfExists("ivss","12");
+  setIfExists("lvmi","142");
+  setIfExists("lvpw","12");
+  setIfExists("erap","15");
+  setIfExists("tapse","18");
+  setIfExists("dt","0.18");
+  setIfExists("ao_vmax","1.5");
+  setIfExists("aorta_kuspis","3 kuspis");
+  setIfExists("katup_pulmonal","dbn");
+  setIfExists("mitral_mechanism",""); setIfExists("mitral_leaflet",""); setIfExists("mitral_manual",""); setIfExists("mr_vc",""); setIfExists("mva_vti",""); setIfExists("mva_plan",""); setIfExists("tr_vmax",""); setIfExists("tvg",""); setIfExists("pr_gradient",""); setIfExists("ps_vmax","");
+}
+
+function applyFullPreset(){
+  const type = getClinicalType ? getClinicalType() : "normal";
+
+  if(type === "manual"){
+    if(document.getElementById("lockConclusion")) document.getElementById("lockConclusion").checked = true;
+    renderReportPreview();
+    document.getElementById("status").className="result ok";
+    document.getElementById("status").innerHTML="Mode Manual aktif. Parameter tidak diisi otomatis. Silakan isi parameter echo sendiri, klik Preview, lalu Generate .docx.";
+    return;
+  }
+
+  setCommonEchoDefaults();
+
+  // ID pasien tidak ditimpa: nama, umur, jenis kelamin, no_rm, tanggal.
+  // Preset berdasarkan contoh laporan yang Anda upload.
+
+  if(type === "normal" || type === "auto"){
+    setIfExists("diagnosis","Susp. CHF");
+    setIfExists("lv_edd","51");
+    setIfExists("la","41");
+    setIfExists("ef","58");
+    setIfExists("ea","1.8");
+    setIfExists("ee","10");
+    setIfExists("dimensi","dbn");
+    setIfExists("segmentasi","Global normokinetik");
+    if(document.getElementById("lvhMode")) document.getElementById("lvhMode").value="(-)";
+    setIfExists("lvhManual","");
+    setIfExists("aorta_calc","(-)");
+    setIfExists("ar_status","none");
+    setIfExists("ar_pht","");
+    syncAorticValve();
+    setIfExists("katup_mitral","dbn");
+    setIfExists("katup_trikuspid","dbn");
+    setIfExists("katup_pulmonal","dbn");
+  setIfExists("mitral_mechanism",""); setIfExists("mitral_leaflet",""); setIfExists("mitral_manual",""); setIfExists("mr_vc",""); setIfExists("mva_vti",""); setIfExists("mva_plan",""); setIfExists("tr_vmax",""); setIfExists("tvg",""); setIfExists("pr_gradient",""); setIfExists("ps_vmax","");
+    setIfExists("kesimpulan_final",
+`- Fungsi sistolik global LV baik, EF 58 %
+- Global normokinetik
+- Katup – katup baik
+- Kontraktilitas RV baik`);
+  }
+
+  if(type === "chf"){
+    setIfExists("diagnosis","CHF, HHD");
+    setIfExists("lv_edd","65");
+    setIfExists("la","45");
+    setIfExists("ef","48");
+    setIfExists("ea","2.1");
+    setIfExists("ee","18");
+    setIfExists("dimensi","LA, LV dilatasi");
+    setIfExists("segmentasi","Hipokinetik segmen anterior, segmen lain normokinetik");
+    if(document.getElementById("lvhMode")) document.getElementById("lvhMode").value="LVH (+) konsentrik hipertrofi";
+    setIfExists("lvhManual","");
+    setIfExists("aorta_calc","(+)");
+    setIfExists("ar_status","none");
+    setIfExists("ar_pht","");
+    syncAorticValve();
+    setIfExists("katup_mitral","dbn");
+    setIfExists("katup_trikuspid","dbn");
+    setIfExists("katup_pulmonal","dbn");
+  setIfExists("mitral_mechanism",""); setIfExists("mitral_leaflet",""); setIfExists("mitral_manual",""); setIfExists("mr_vc",""); setIfExists("mva_vti",""); setIfExists("mva_plan",""); setIfExists("tr_vmax",""); setIfExists("tvg",""); setIfExists("pr_gradient",""); setIfExists("ps_vmax","");
+    setIfExists("kesimpulan_final",
+`- LA, LV dilatasi
+- Fungsi sistolik global LV menurun, EF 48 %
+- LVH konsentrik hipertrofi dengan fungsi diastolic LV gangguan restriktif (Grade III)
+- Hipokinetik segmen anterior, segmen lain normokinetik
+- Katup – katup baik
+- Kontraktilitas RV baik`);
+  }
+
+  if(type === "valve"){
+    setIfExists("diagnosis","CHF, HHD");
+    setIfExists("lv_edd","65");
+    setIfExists("la","45");
+    setIfExists("ef","48");
+    setIfExists("ea","1.8");
+    setIfExists("ee","18");
+    setIfExists("dimensi","LA, LV dilatasi");
+    setIfExists("segmentasi","Hipokinetik segmen anterior, segmen lain normokinetik");
+    if(document.getElementById("lvhMode")) document.getElementById("lvhMode").value="LVH (+) konsentrik hipertrofi";
+    setIfExists("lvhManual","");
+    setIfExists("aorta_calc","(+)");
+    setIfExists("ar_status","yes");
+    setIfExists("ar_pht","550");
+    syncAorticValve();
+    setIfExists("mitral_mechanism","tethering"); setIfExists("mitral_leaflet","AML-PML"); setIfExists("mr_vc","0.3"); setIfExists("mva_vti",""); setIfExists("mva_plan",""); syncMitralValve();
+    setIfExists("tr_vmax","2.0"); syncTricuspidValve();
+    setIfExists("katup_pulmonal","dbn");
+  setIfExists("mitral_mechanism",""); setIfExists("mitral_leaflet",""); setIfExists("mitral_manual",""); setIfExists("mr_vc",""); setIfExists("mva_vti",""); setIfExists("mva_plan",""); setIfExists("tr_vmax",""); setIfExists("tvg",""); setIfExists("pr_gradient",""); setIfExists("ps_vmax","");
+    setIfExists("kesimpulan_final",
+`- LA, LV dilatasi
+- Fungsi sistolik global LV menurun, EF 48 %
+- LVH konsentrik hipertrofi dengan fungsi diastolic LV gangguan kompliens (Grade II)
+- Hipokinetik segmen anterior, segmen lain normokinetik
+- MR moderate
+- AR moderate
+- TR mild, low probability PH
+- Kontraktilitas RV baik`);
+  }
+
+  if(type === "pericard"){
+    setIfExists("diagnosis","Perikarditis");
+    setIfExists("lv_edd","51");
+    setIfExists("la","41");
+    setIfExists("ef","58");
+    setIfExists("ea","1.8");
+    setIfExists("ee","10");
+    setIfExists("dimensi","dbn");
+    setIfExists("segmentasi","Global normokinetik");
+    if(document.getElementById("lvhMode")) document.getElementById("lvhMode").value="LVH (+) konsentrik hipertrofi";
+    setIfExists("lvhManual","");
+    setIfExists("aorta_calc","(-)");
+    setIfExists("ar_status","none");
+    setIfExists("ar_pht","");
+    syncAorticValve();
+    setIfExists("katup_mitral","dbn");
+    setIfExists("katup_trikuspid","dbn");
+    setIfExists("katup_pulmonal","dbn");
+  setIfExists("mitral_mechanism",""); setIfExists("mitral_leaflet",""); setIfExists("mitral_manual",""); setIfExists("mr_vc",""); setIfExists("mva_vti",""); setIfExists("mva_plan",""); setIfExists("tr_vmax",""); setIfExists("tvg",""); setIfExists("pr_gradient",""); setIfExists("ps_vmax","");
+    setIfExists("kesimpulan_final",
+`- Fungsi sistolik global LV baik, EF 58 %
+- Global normokinetik
+- LVH (+) konsentrik hipertrofi
+- Katup – katup baik
+- Kontraktilitas RV baik
+- Penebalan perikard`);
+  }
+
+  setIfExists("kontrak_lv",getKontrakLV());
+  setIfExists("kontrak_rv",getKontrakRV());
+  setIfExists("kontraktilitas_rv",getKontrakRVConclusion());
+
+  const valveItems = getValveItems();
+  setIfExists("katup_summary", valveItems.length ? valveItems.map(x=>"- "+x).join("\\n") : "- Katup – katup baik");
+
+  if(document.getElementById("lockConclusion")) document.getElementById("lockConclusion").checked = true;
+
+  renderReportPreview();
+  document.getElementById("status").className="result ok";
+  document.getElementById("status").innerHTML="Template otomatis sudah mengisi semua field preset dan preview. Edit bila perlu, lalu klik Generate .docx.";
+}
+
+function renderReportPreview(){
+  renderWordPreviewFinal();
+}
+
+function buildClinicalConclusion(){
+  const type = getClinicalType();
+
+  // Manual mode: preserve current text exactly
+  if(type === "manual"){
+    return val("kesimpulan_final") || buildAutoConclusion();
+  }
+
+  let out = [];
+  let dimensi = val("dimensi");
+  let ef = num("ef");
+  let segment = val("segmentasi");
+  let lvh = getLVH();
+  let dias = getDiastolicGrade();
+  let valves = getValveItems();
+  let rv = getKontrakRVConclusion();
+
+  if(dimensi && dimensi !== "dbn") out.push(dimensi);
+
+  if(ef !== null){
+    if(ef >= 50) out.push(`Fungsi sistolik global LV baik, EF ${ef} %`);
+    else if(ef >= 40) out.push(`Fungsi sistolik global LV menurun ringan, EF ${ef} %`);
+    else out.push(`Fungsi sistolik global LV menurun, EF ${ef} %`);
+  }
+
+  if(segment) out.push(segment);
+
+  if(lvh && lvh !== "(-)"){
+    if(dias && dias !== "fungsi diastolik LV normal") out.push(`${lvh} dengan ${dias}`);
+    else out.push(lvh);
+  } else if(type !== "normal" && dias && dias !== "fungsi diastolik LV normal") {
+    out.push(dias.charAt(0).toUpperCase() + dias.slice(1));
+  }
+
+  if(type === "normal"){
+    out.push("Katup – katup baik");
+  }
+
+  if(type === "chf"){
+    if((!dimensi || dimensi === "dbn") && ef !== null && ef < 50) out.unshift("Dilatasi ruang jantung");
+    if(!valves.length) out.push("Katup – katup baik");
+    else valves.forEach(v => out.push(v));
+  }
+
+  if(type === "valve"){
+    if(valves.length) valves.forEach(v => out.push(v));
+    else out.push("Kelainan katup bermakna belum teridentifikasi dari parameter yang dimasukkan");
+  }
+
+  if(type === "pericard"){
+    if(!valves.length) out.push("Katup – katup baik");
+    else valves.forEach(v => out.push(v));
+    out.push("Penebalan perikard");
+  }
+
+  if(type === "auto"){
+    if(valves.length) valves.forEach(v => out.push(v));
+    else out.push("Katup – katup baik");
+  }
+
+  if(rv) out.push(rv);
+
+  // remove empty and duplicates while preserving order
+  const seen = new Set();
+  out = out.filter(x => {
+    x = (x || "").trim();
+    if(!x || seen.has(x)) return false;
+    seen.add(x);
+    return true;
+  });
+
+  return out.map(x => "- " + x).join("\n");
+}
+
+function applyClinicalType(force){
+  const type = getClinicalType();
+  if(type === "manual"){
+    if(document.getElementById("lockConclusion")) document.getElementById("lockConclusion").checked = true;
+    renderReportPreview();
+    document.getElementById("status").className="result ok";
+    document.getElementById("status").innerHTML="Mode manual aktif. Kesimpulan final tidak akan ditimpa otomatis.";
+    return;
+  }
+  if(document.getElementById("lockConclusion")) document.getElementById("lockConclusion").checked = false;
+  syncAorticValve();
+  set("kontrak_lv",getKontrakLV());
+  set("kontrak_rv",getKontrakRV());
+  set("kontraktilitas_rv",getKontrakRVConclusion());
+  set("katup_summary",getValveItems().length ? getValveItems().map(x=>"- "+x).join("\n") : "- Katup – katup baik");
+  set("kesimpulan_final", buildClinicalConclusion());
+  renderReportPreview();
+  document.getElementById("status").className="result ok";
+  document.getElementById("status").innerHTML="Clinical template berhasil diterapkan ke kesimpulan final dan preview.";
+}
+
+function buildAutoConclusion(){
+
+  let out = [];
+
+  // 1. Dimensi
+  if(val("dimensi") && val("dimensi") !== "dbn"){
+    out.push(val("dimensi"));
+  }
+
+  // 2. Fungsi sistolik LV
+  let ef = num("ef");
+  if(ef !== null){
+    if(ef >= 50){
+      out.push(`Fungsi sistolik global LV baik, EF ${ef} %`);
+    } else if(ef >= 40){
+      out.push(`Fungsi sistolik global LV menurun ringan, EF ${ef} %`);
+    } else {
+      out.push(`Fungsi sistolik global LV menurun, EF ${ef} %`);
+    }
+  }
+
+  // 3. Segmentasi
+  if(val("segmentasi")){
+    out.push(val("segmentasi"));
+  }
+
+  // 4. LVH + fungsi diastolik Grade I/II/III
+  let lvh = getLVH();
+  let dias = getDiastolicGrade();
+
+  if(lvh && lvh !== "(-)"){
+    if(dias){
+      out.push(`${lvh} dengan ${dias}`);
+    } else {
+      out.push(lvh);
+    }
+  } else if(dias && dias !== "fungsi diastolik LV normal"){
+    out.push(dias.charAt(0).toUpperCase() + dias.slice(1));
+  }
+
+  // 5. Katup: severity sorted, TR + probability PH
+  let valves = getValveItems();
+  valves.forEach(v=>out.push(v));
+
+  // 6. RV tanpa nilai TAPSE
+  let tapse = num("tapse");
+  if(tapse !== null){
+    if(tapse >= 1.7){
+      out.push("Kontraktilitas RV baik");
+    } else {
+      out.push("Kontraktilitas RV menurun");
+    }
+  }
+
+  return out.map(x=>"- " + x).join("\n");
+}
+function previewData(){
+  renderWordPreviewFinal();
+  if(document.getElementById("status")){
+    document.getElementById("status").className="result ok";
+    document.getElementById("status").innerHTML="<b>Preview final dibuat.</b> Auto summary dan seluruh data Word sudah difinalisasi.";
+  }
+}
+function autoUpdate(forceConclusion){
+  if(document.getElementById("autoRefresh") && !document.getElementById("autoRefresh").checked && !forceConclusion) return;
+  syncAorticValve();
+  set("kontrak_lv",getKontrakLV());
+  set("kontrak_rv",getKontrakRV());
+  set("kontraktilitas_rv",getKontrakRVConclusion());
+  set("katup_summary",getValveItems().map(x=>"- "+x).join("\\n"));
+  const locked = document.getElementById("lockConclusion") && document.getElementById("lockConclusion").checked;
+  if(forceConclusion || !locked){
+    if(typeof getClinicalType==="function" && getClinicalType()==="manual" && !forceConclusion){
+      return;
+    }
+    set("kesimpulan_final",buildClinicalConclusion());
+  }
+}
+function attachAutoRefresh(){
+  const ids=[
+    "jenis_kelamin","ef","lvmi","rwt","tapse","ee","dimensi","segmentasi",
+    "aorta_kuspis","aorta_calc","ar_status","ar_pht","katup_mitral",
+    "katup_trikuspid","katup_pulmonal","lvhMode","lvhManual","clinical_type"
+  ];
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){
+      el.addEventListener("input",()=>autoUpdate(false));
+      el.addEventListener("change",()=>autoUpdate(false));
+    }
+  });
+}
+
+function refreshConclusion(){
+  const keepRS = val("rumah_sakit");
+  const keepTemplate = val("template_file");
+  document.querySelectorAll("input, textarea").forEach(el=>{
+    if(el.type==="checkbox") el.checked=false;
+    else el.value="";
+  });
+  if(document.getElementById("rumah_sakit")) document.getElementById("rumah_sakit").value=keepRS || "yarsi";
+  if(document.getElementById("template_file") && keepTemplate) document.getElementById("template_file").value=keepTemplate;
+  if(document.getElementById("tgl_periksa")) document.getElementById("tgl_periksa").valueAsDate=new Date();
+  syncAorticValve();
+  renderReportPreview();
+  document.getElementById("status").className="result ok";
+  document.getElementById("status").innerHTML="Form sudah dikosongkan untuk pasien baru.";
+}
+function validateRequired(){let req=[["nama","Nama"],["umur","Umur"],["jenis_kelamin","Jenis kelamin"],["no_rm","No. RM"],["tgl_periksa","Tanggal pemeriksaan"],["diagnosis","Diagnosis"]],miss=[];for(const [id,l] of req)if(!val(id).trim())miss.push(l);return miss}
+function makeData(){if(!val("kesimpulan_final"))previewData();return{nama:val("nama"),umur:val("umur"),jenis_kelamin:val("jenis_kelamin"),no_rm:val("no_rm"),tgl_periksa:formatDate(val("tgl_periksa")),diagnosis:val("diagnosis"),aorta:cmToMmValue(val("aorta")),lv_edd:cmToMmValue(val("lv_edd")),la:cmToMmValue(val("la")),lv_esd:cmToMmValue(val("lv_esd")),ef:val("ef"),ivsd:cmToMmValue(val("ivsd")),rwt:(refreshRWT()||val("rwt")),ivss:cmToMmValue(val("ivss")),lvmi:val("lvmi"),lvpw:cmToMmValue(val("lvpw")),erap:val("erap"),tapse:cmToMmValue(val("tapse")),dimensi:val("dimensi"),lvh:getLVH(),kontrak_lv:val("kontrak_lv")||getKontrakLV(),kontrak_rv:val("kontrak_rv")||getKontrakRV(),segmentasi:val("segmentasi"),katup_aorta:val("katup_aorta"),katup_mitral:val("katup_mitral"),katup_trikuspid:val("katup_trikuspid"),katup_pulmonal:val("katup_pulmonal"),ea:val("ea"),dt:val("dt"),ee:val("ee"),ao_vmax:val("ao_vmax"),fungsi_sistolik:getSystolic(),katup_summary:val("katup_summary"),kontraktilitas_rv:val("kontraktilitas_rv")||getKontrakRVConclusion(),kesimpulan_final:normalizeNewlinesV33(val("kesimpulan_final"))}}
+function parseReportText(){let t=val("reportText");parseTextToFields(t);autoUpdate(false);document.getElementById("importStatus").className="result ok";document.getElementById("importStatus").innerHTML="Teks dibaca. Silakan review/edit field yang terisi."}
+function grab(t,patterns){for(const p of patterns){let m=t.match(p);if(m)return m[1].replace(",",".")}return""}
+function normalizeOcrText(t){
+  return String(t||"")
+    .replace(/[，]/g,",")
+    .replace(/[“”]/g,'"')
+    .replace(/[’`´]/g,"'")
+    .replace(/\s+/g," ")
+    .replace(/O(?=\d)/g,"0")
+    .replace(/(?<=\d)O/g,"0")
+    .trim();
+}
+function normDecimal(x){
+  if(!x) return "";
+  x=String(x).replace(",",".").replace(/[^\d.]/g,"");
+  if(!x) return "";
+  return x;
+}
+function decimalEcho(id,x){
+  x=normDecimal(x);
+  if(!x) return "";
+  let n=parseFloat(x);
+  if(isNaN(n)) return "";
+  // common OCR issue: 15 means 1.5 for TAPSE; 046 means 0.46 for RWT; 18 can mean 1.8 for E/A
+  if(id==="tapse" && n>5 && n<30) return String(n/10);
+  if(id==="rwt" && n>2 && n<100) return String(n/100);
+  if((id==="ea" || id==="dt") && n>5 && n<30) return String(n/10);
+  if(id==="ee" && n<1) return String(n*10);
+  return String(n);
+}
+function grabSmart(t, patterns){
+  for(const p of patterns){
+    let m=t.match(p);
+    if(m && m[1]) return normDecimal(m[1]);
+  }
+  return "";
+}
+function parseTextToFields(t){
+  t=normalizeOcrText(t);
+  const map={
+    ef:[
+      /\b(?:EF|Ejection\s*Fraction|LVEF)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)\s*%?/i,
+      /\bSimpson.*?([0-9]+(?:[.,][0-9]+)?)\s*%/i
+    ],
+    lv_edd:[
+      /\b(?:LV\s*EDD|LVEDD|LVIDd|LVIDD|LV\s*diastolic\s*diameter)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    lv_esd:[
+      /\b(?:LV\s*ESD|LVESD|LVIDs|LVIDS|LV\s*systolic\s*diameter)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    la:[
+      /\b(?:LA|Left\s*Atrium|LAD)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    aorta:[
+      /\b(?:Aorta|Ao\s*Root|Aortic\s*Root|AO)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    ivsd:[
+      /\b(?:IVSD|IVSd|IVS\s*d|IVS)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    ivss:[
+      /\b(?:IVSS|IVSs|IVS\s*s)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    lvpw:[
+      /\b(?:LVPW|LVPWd|PWd|Posterior\s*Wall)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    lvmi:[
+      /\b(?:LVMI|LV\s*Mass\s*Index)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    rwt:[
+      /\b(?:RWT|Relative\s*Wall\s*Thickness)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    tapse:[
+      /\b(?:TAPSE)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    ee:[
+      /\b(?:E\/e['’]?|E\s*\/\s*e['’]?|E:e['’]?|E e['’]?|E\/E['’]?)\s*(?:average|avg)?\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    ea:[
+      /\b(?:E\/A|E\s*\/\s*A|E:A)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    dt:[
+      /\b(?:DT|Decel(?:eration)?\s*Time)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    ao_vmax:[
+      /\b(?:Ao\s*Vmax|AV\s*Vmax|Aortic\s*Vmax|Vmax\s*Ao)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    erap:[
+      /\b(?:eRAP|RAP|RA\s*pressure)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ],
+    ar_pht:[
+      /\b(?:AR\s*PHT|PHT\s*AR|Pressure\s*Half\s*Time)\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i
+    ]
+  };
+  let found=[];
+  for(const id in map){
+    let x=grabSmart(t,map[id]);
+    if(x && document.getElementById(id)){
+      let y=decimalEcho(id,x);
+      set(id,y);
+      found.push(`${id}=${y}`);
+    }
+  }
+
+  // Smart valve hints
+  if(/\bMR\b|Mitral\s*Regurg/i.test(t)){
+    const vc=grabSmart(t,[/\bMR.*?\bVC\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i,/\bVC\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?).*?\bMR\b/i]);
+    if(vc) set("katup_mitral",`MR VC ${decimalEcho("ea",vc)} cm`);
+    else if(!val("katup_mitral")) set("katup_mitral","MR");
+  }
+  if(/\bTR\b|Tricuspid\s*Regurg/i.test(t)){
+    const trv=grabSmart(t,[/\bTR\s*Vmax\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i,/\bTR.*?Vmax\s*[:=]?\s*([0-9]+(?:[.,][0-9]+)?)/i]);
+    if(trv) set("katup_trikuspid",`TR Vmax ${decimalEcho("ea",trv)} m/s`);
+    else if(!val("katup_trikuspid")) set("katup_trikuspid","TR");
+  }
+  if(val("ar_pht")){
+    set("ar_status","yes");
+    syncAorticValve();
+  } else if(/\bAR\b|Aortic\s*Regurg/i.test(t)) {
+    set("ar_status","yes");
+    syncAorticValve();
+  }
+
+  document.getElementById("importStatus").className="result ok";
+  document.getElementById("importStatus").innerHTML=`Smart parser selesai. Field terbaca: ${found.length ? found.join(", ") : "belum ada angka cocok"}. Review/edit manual tetap wajib.`;
+  autoUpdate(false);
+}
+async function ocrCanvasToText(canvas){
+  await loadTesseract();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  const res=await Tesseract.recognize(blob,"eng");
+  return res.data.text || "";
+}
+function seekVideo(video,time){
+  return new Promise(resolve=>{
+    const done=()=>{video.removeEventListener("seeked",done);resolve();}
+    video.addEventListener("seeked",done);
+    video.currentTime=time;
+  });
+}
+async function autoScanVideoFrames(){
+  try{
+    const video=document.getElementById("videoPreview");
+    if(!video.src) throw new Error("Upload MP4 dulu.");
+    if(!video.duration || isNaN(video.duration)) throw new Error("Video belum siap. Tunggu sebentar lalu ulangi.");
+    const interval=Math.max(0.5,parseFloat(val("scanInterval")||"2"));
+    const maxFrames=Math.max(1,parseInt(val("maxFrames")||"8"));
+    const minLen=Math.max(0,parseInt(val("minTextLen")||"15"));
+    const canvas=document.getElementById("frameCanvas");
+    const ctx=canvas.getContext("2d");
+    canvas.width=video.videoWidth||1280;
+    canvas.height=video.videoHeight||720;
+    canvas.classList.remove("hidden");
+
+    await loadTesseract();
+
+    let times=[];
+    for(let t=0;t<video.duration && times.length<maxFrames;t+=interval) times.push(t);
+    if(!times.length) times=[0];
+
+    let combined="";
+    let best={text:"",len:0,time:0};
+    for(let i=0;i<times.length;i++){
+      document.getElementById("importStatus").className="result";
+      document.getElementById("importStatus").innerHTML=`v8 auto scan: frame ${i+1}/${times.length} pada detik ${times[i].toFixed(1)}...`;
+      await seekVideo(video,Math.min(times[i],Math.max(0,video.duration-0.1)));
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const text=await ocrCanvasToText(canvas);
+      const clean=normalizeOcrText(text);
+      if(clean.length>=minLen) combined += `\n\n--- AUTO FRAME ${i+1} @ ${times[i].toFixed(1)}s ---\n` + clean;
+      if(clean.length>best.len) best={text:clean,len:clean.length,time:times[i]};
+    }
+    if(!combined && best.text) combined=best.text;
+    document.getElementById("reportText").value=combined;
+    parseTextToFields(combined);
+    document.getElementById("importStatus").className="result ok";
+    document.getElementById("importStatus").innerHTML=`v8 scan selesai. Frame terbaik sekitar detik ${best.time.toFixed(1)}. Smart parser sudah mencoba mengisi field. Review/edit manual tetap wajib.`;
+  }catch(e){
+    document.getElementById("importStatus").className="result error";
+    document.getElementById("importStatus").innerHTML=e.message;
+  }
+}
+async function loadTesseract(){if(window.Tesseract)return;await new Promise((resolve,reject)=>{let s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("OCR engine gagal dimuat. Gunakan import teks."));document.head.appendChild(s)})}
+async function ocrMultipleImages(){
+  try{
+    let files=document.getElementById("ocrImages").files;
+    if(!files.length)throw new Error("Pilih minimal 1 gambar dulu");
+    document.getElementById("importStatus").className="result";
+    document.getElementById("importStatus").innerHTML=`Memuat OCR...`;
+    await loadTesseract();
+    let combined="";
+    for(let i=0;i<files.length;i++){
+      document.getElementById("importStatus").innerHTML=`OCR gambar ${i+1}/${files.length}...`;
+      let res=await Tesseract.recognize(files[i],"eng");
+      combined += `\n\n--- IMAGE ${i+1}: ${files[i].name} ---\n` + res.data.text;
+    }
+    document.getElementById("reportText").value=combined;
+    parseTextToFields(combined);
+    autoUpdate(false);
+    document.getElementById("importStatus").className="result ok";
+    document.getElementById("importStatus").innerHTML=`OCR selesai dari ${files.length} gambar. Review/edit field yang terisi.`;
+  }catch(e){
+    document.getElementById("importStatus").className="result error";
+    document.getElementById("importStatus").innerHTML=e.message;
+  }
+}
+function escapeXml(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function escapeXmlWithBreaks(s){return String(s??"").split(/\r?\n/).map(escapeXml).join("</w:t><w:br/><w:t>")}
+function escapeRegex(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function placeholderPattern(key){return new RegExp(("{{"+key+"}}").split("").map(ch=>escapeRegex(ch)).join("(?:<[^>]+>)*"),"g")}
+function replacePlaceholders(xml,data){for(const k in data)xml=xml.replace(placeholderPattern(k),escapeXmlWithBreaks(data[k]));const rem="\\{(?:<[^>]+>)*\\{(?:<[^>]+>)*(?:[a-zA-Z0-9_]+(?:<[^>]+>)*)+\\}(?:<[^>]+>)*\\}";return xml.replace(new RegExp(rem,"g"),"")}
+function rd16(a,o){return a[o]|(a[o+1]<<8)}function rd32(a,o){return(a[o]|(a[o+1]<<8)|(a[o+2]<<16)|(a[o+3]<<24))>>>0}
+const crcTable=(()=>{let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();function crc32(u8){let c=0xffffffff;for(let i=0;i<u8.length;i++)c=crcTable[(c^u8[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function parseStoredZip(buf){let u8=new Uint8Array(buf),eocd=-1;for(let i=u8.length-22;i>=0;i--){if(rd32(u8,i)===0x06054b50){eocd=i;break}}if(eocd<0)throw new Error("Template bukan DOCX valid");let total=rd16(u8,eocd+10),cdOffset=rd32(u8,eocd+16),p=cdOffset,files=[],dec=new TextDecoder();for(let i=0;i<total;i++){let method=rd16(u8,p+10),csize=rd32(u8,p+20),nlen=rd16(u8,p+28),xlen=rd16(u8,p+30),clen=rd16(u8,p+32),lho=rd32(u8,p+42),name=dec.decode(u8.slice(p+46,p+46+nlen));if(method!==0)throw new Error("Template lama. Upload ZIP v33 ini ke root repo.");let lp=lho,ln=rd16(u8,lp+26),lx=rd16(u8,lp+28),start=lp+30+ln+lx;files.push({name,data:u8.slice(start,start+csize)});p+=46+nlen+xlen+clen}return files}
+function buildStoredZip(files){const enc=new TextEncoder(),entries=[];let cdSize=0,dataSize=0,offset=0;for(const f of files){const name=enc.encode(f.name),data=f.data,crc=crc32(data),localSize=30+name.length+data.length,centralSize=46+name.length;entries.push({name,data,crc,offset});dataSize+=localSize;cdSize+=centralSize;offset+=localSize}const out=new Uint8Array(dataSize+cdSize+22);let p=0;function w16(x){out[p++]=x&255;out[p++]=(x>>>8)&255}function w32(x){out[p++]=x&255;out[p++]=(x>>>8)&255;out[p++]=(x>>>16)&255;out[p++]=(x>>>24)&255}function copy(u){out.set(u,p);p+=u.length}for(const e of entries){w32(0x04034b50);w16(20);w16(0);w16(0);w16(0);w16(0);w32(e.crc);w32(e.data.length);w32(e.data.length);w16(e.name.length);w16(0);copy(e.name);copy(e.data)}const cdOffset=p;for(const e of entries){w32(0x02014b50);w16(20);w16(20);w16(0);w16(0);w16(0);w16(0);w32(e.crc);w32(e.data.length);w32(e.data.length);w16(e.name.length);w16(0);w16(0);w16(0);w16(0);w32(0);w32(e.offset);copy(e.name)}const finalCdSize=p-cdOffset;w32(0x06054b50);w16(0);w16(0);w16(entries.length);w16(entries.length);w32(finalCdSize);w32(cdOffset);w16(0);return out}
+function cleanName(s){return String(s||"").replace(/[^a-zA-Z0-9_-]+/g,"_").replace(/_+/g,"_").replace(/^_|_$/g,"")}
+function outputFileName(){let prefix=cleanName(val("filePrefix")||"Echo_Dewasa_YARSI"),nama=cleanName(val("nama")||"pasien"),rm=cleanName(val("no_rm")||"RM"),tgl=cleanName(formatDate(val("tgl_periksa")).replaceAll("/","-")||"tanggal");if(val("fileFormat")==="rm_nama")return`${prefix}_${rm}_${nama}.docx`;if(val("fileFormat")==="nama_saja")return`${prefix}_${nama}.docx`;return`${prefix}_${nama}_${rm}_${tgl}.docx`}
+
+function syncTemplateSelection(){
+  const rs = val("rumah_sakit") || "yarsi";
+  const sel = document.getElementById("template_file");
+  if(rs === "adnaan"){
+    sel.value = "template_adnaan_echo_dewasa.docx";
+    document.getElementById("templateInfo").innerHTML = "Template aktif: Echo Dewasa - RSUD dr. Adnaan WD Payakumbuh.";
+    set("filePrefix","Echo_Dewasa_ADNAAN");
+  } else {
+    sel.value = "template_yarsi_echo_dewasa.docx";
+    document.getElementById("templateInfo").innerHTML = "Template aktif: Echo Dewasa - RSI Ibnu Sina YARSI Payakumbuh.";
+    set("filePrefix","Echo_Dewasa_YARSI");
+  }
+}
+function activeTemplateFile(){
+  const x = val("template_file");
+  return x || "template_yarsi_echo_dewasa.docx";
+}
+
+async function generateDocx(){try{forceFinalization(); renderWordPreviewFinal();let miss=validateRequired();if(miss.length){document.getElementById("status").className="result error";document.getElementById("status").innerHTML="<b>Data belum lengkap:</b> "+miss.join(", ");return}let r=await fetch(activeTemplateFile(),{cache:"no-store"});if(!r.ok)throw new Error("Template tidak ditemukan di root GitHub: "+activeTemplateFile());let files=parseStoredZip(await r.arrayBuffer()),data=makeData(),dec=new TextDecoder(),enc=new TextEncoder();for(let f of files)if(f.name.endsWith(".xml")){let xml=dec.decode(f.data);if(xml.includes("{{"))f.data=enc.encode(replacePlaceholders(xml,data))}let out=buildStoredZip(files),blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),fname=outputFileName();if(navigator.canShare&&navigator.canShare({files:[new File([blob],fname,{type:blob.type})]})){try{await navigator.share({files:[new File([blob],fname,{type:blob.type})],title:fname,text:"Laporan Echo"});document.getElementById("status").className="result ok";document.getElementById("status").innerHTML=`Berhasil dibuat dan dibuka menu share: <b>${fname}</b>`;return}catch(e){}}let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);document.getElementById("status").className="result ok";document.getElementById("status").innerHTML=`Berhasil generate: <b>${fname}</b><br>Jika Safari membuka file, tap Share → Save to Files / Open in Word.`}catch(e){document.getElementById("status").className="result error";document.getElementById("status").innerHTML="<b>Gagal generate:</b> "+e.message+"<br>Pastikan semua file ZIP v33 di-upload ke root repo dan refresh Safari."}}
+function validateRequired(){let req=[["nama","Nama"],["umur","Umur"],["jenis_kelamin","Jenis kelamin"],["no_rm","No. RM"],["tgl_periksa","Tanggal pemeriksaan"],["diagnosis","Diagnosis"]],miss=[];for(const [id,l] of req)if(!val(id).trim())miss.push(l);return miss}
+function fillSample(){let s={nama:"Budi Santoso",umur:"68",jenis_kelamin:"Laki-laki",no_rm:"00234567",diagnosis:"CHF, HHD",aorta:"22",la:"45",lv_edd:"56",lv_esd:"42",ef:"38",ivsd:"13",rwt:"0.46",ivss:"12",lvmi:"142",lvpw:"12",erap:"12",tapse:"15",dimensi:"RA, RV dilatasi",segmentasi:"Hipokinetik anterior dan inferior, segmen lain normokinetik",aorta_kuspis:"3 kuspis",aorta_calc:"(+)",ar_status:"yes",ar_pht:"480",katup_mitral:"MR VC 0.35 cm",katup_trikuspid:"TR Vmax 3.2 m/s, TVG 41 mmHg",katup_pulmonal:"dbn",ea:"1.8",dt:"0.18",ee:"22",ao_vmax:"1.4"};for(const k in s)if(document.getElementById(k))set(k,s[k]);document.getElementById("tgl_periksa").valueAsDate=new Date();
+syncAorticValve();
+attachAutoRefresh();
+syncTemplateSelection();
+["lvpw","lv_edd"].forEach(id=>{const el=document.getElementById(id); if(el) el.addEventListener("input",()=>{refreshRWT();});});
+renderReportPreview();previewData()}
+document.getElementById("tgl_periksa").valueAsDate=new Date();
+syncAorticValve();
+attachAutoRefresh();
+syncTemplateSelection();
+["lvpw","lv_edd"].forEach(id=>{const el=document.getElementById(id); if(el) el.addEventListener("input",()=>{refreshRWT();});});
+renderReportPreview();
+
+// ===== v33 final overrides: LVH, valves, newlines, preview =====
+function normalizeNewlinesV32(s){ return String(s||"").replace(/\\n/g, "\n"); }
+function setTextAreaV32(id, text){ const el=document.getElementById(id); if(el) el.value=normalizeNewlinesV32(text); }
+function safeNumFromTextV32(text, regex){
+  const m=String(text||"").toLowerCase().match(regex);
+  if(!m) return null;
+  const n=parseFloat(String(m[1]).replace(",","."));
+  return isNaN(n)?null:n;
+}
+function getGenderShort(){
+  const jk=(val("jenis_kelamin")||"").toLowerCase();
+  if(jk.includes("p") || jk.includes("wanita") || jk.includes("female")) return "P";
+  return "L";
+}
+function lvmiThreshold(){ return getGenderShort()==="P" ? 95 : 115; }
+function getRWTCalculated(){
+  const lvpw=num("lvpw"), lvdd=num("lv_edd");
+  if(lvpw===null || lvdd===null || lvdd===0) return "";
+  return ((2*lvpw)/lvdd).toFixed(2);
+}
+function refreshRWT(){
+  const r=getRWTCalculated();
+  if(r && document.getElementById("rwt")) set("rwt",r);
+  return r;
+}
+function getLVHAuto(){
+  refreshRWT();
+  const lvmi=num("lvmi"), rwt=num("rwt");
+  if(lvmi===null || rwt===null) return "";
+  const highMass=lvmi>lvmiThreshold(), highRwt=rwt>0.42;
+  if(!highMass && !highRwt) return "LVH (-)";
+  if(!highMass && highRwt) return "LVH (+) konsentrik remodelling";
+  if(highMass && highRwt) return "LVH (+) konsentrik hipertrofi";
+  if(highMass && !highRwt) return "LVH (+) eksentrik hipertrofi";
+  return "";
+}
+function getLVH(){
+  const mode=val("lvhMode");
+  if(mode==="manual") return val("lvhManual");
+  if(mode && mode!=="auto") return mode;
+  return getLVHAuto();
+}
+function getDiastolicGrade(){
+  const ee=num("ee"), ea=num("ea"), dt=num("dt");
+  if(ee===null && ea===null && dt===null) return "";
+  if(ea!==null && ea>=2) return "fungsi diastolic LV gangguan restriktif (Grade III)";
+  if(ee!==null && ee>=14) return "fungsi diastolic LV gangguan kompliens (Grade II)";
+  if(ea!==null && ea<0.8) return "fungsi diastolic LV gangguan relaksasi (Grade I)";
+  if(ee!==null && ee>=10 && ee<14) return "fungsi diastolic LV gangguan relaksasi (Grade I)";
+  if(ee!==null && ee<10) return "fungsi diastolic LV normal";
+  return "";
+}
+function mvaAverageFromMitralV32(text){
+  const t=String(text||"").toLowerCase();
+  const vti=safeNumFromTextV32(t,/mva\s*\(?\s*vti\s*\)?\s*([0-9.,]+)/);
+  const plan=safeNumFromTextV32(t,/(?:planimetri|planimetry)\s*\)?\s*([0-9.,]+)/);
+  const generic=safeNumFromTextV32(t,/mva\s*([0-9.,]+)/);
+  const vals=[];
+  if(vti!==null) vals.push(vti);
+  if(plan!==null) vals.push(plan);
+  if(vals.length) return vals.reduce((a,b)=>a+b,0)/vals.length;
+  return generic;
+}
+function getValveItems(){
+  const out=[];
+  const mitral=(val("katup_mitral")||"").toLowerCase();
+  const aorta=(val("katup_aorta")||"").toLowerCase();
+  const tricuspid=(val("katup_trikuspid")||"").toLowerCase();
+  const pulmonal=(val("katup_pulmonal")||"").toLowerCase();
+
+  const m=[];
+  let mrVC=safeNumFromTextV32(mitral,/(?:mr\s*)?vc\s*([0-9.,]+)/);
+  if(mrVC!==null){
+    if(mrVC<0.3) m.push("MR mild"); else if(mrVC<0.7) m.push("MR moderate"); else m.push("MR severe");
+  } else if(mitral.includes("mr")){
+    if(mitral.includes("severe")) m.push("MR severe"); else if(mitral.includes("moderate")) m.push("MR moderate"); else if(mitral.includes("mild")) m.push("MR mild");
+  }
+  let mva=mvaAverageFromMitralV32(mitral);
+  if(mva!==null){
+    if(mva>1.5) m.push("MS mild"); else if(mva>=1.0) m.push("MS moderate"); else m.push("MS severe");
+  }
+  if(m.length) out.push(m.join(", "));
+
+  const a=[];
+  let arPHT=safeNumFromTextV32(aorta,/(?:ar\s*)?pht\s*([0-9.,]+)/);
+  if(arPHT===null) arPHT=num("ar_pht");
+  if(arPHT!==null){
+    if(arPHT>500) a.push("AR mild"); else if(arPHT>=200) a.push("AR moderate"); else a.push("AR severe");
+  } else if(aorta.includes("ar")){
+    if(aorta.includes("severe")) a.push("AR severe"); else if(aorta.includes("moderate")) a.push("AR moderate"); else if(aorta.includes("mild")) a.push("AR mild");
+  }
+  let avVmax=safeNumFromTextV32(aorta,/(?:ao|av|as)?\s*vmax\s*([0-9.,]+)/);
+  if(avVmax===null) avVmax=num("ao_vmax");
+  if(avVmax!==null && avVmax>0){
+    if(avVmax<3) a.push("AS mild"); else if(avVmax<=4) a.push("AS moderate"); else a.push("AS severe");
+  }
+  if(a.length) out.push(a.join(", "));
+
+  const tr=[];
+  let trVmax=safeNumFromTextV32(tricuspid,/tr\s*vmax\s*([0-9.,]+)/);
+  if(trVmax===null) trVmax=safeNumFromTextV32(tricuspid,/([0-9.,]+)\s*m\/s/);
+  if(trVmax!==null){
+    const tvg=Math.round(4*trVmax*trVmax);
+    if(trVmax>3.4) tr.push(`TR severe, TVG ${tvg} mmHg, high probability PH`);
+    else if(trVmax>=2.9) tr.push(`TR moderate, TVG ${tvg} mmHg, intermediate probability PH`);
+    else tr.push(`TR mild, TVG ${tvg} mmHg, low probability PH`);
+  } else if(tricuspid.includes("tr")){
+    if(tricuspid.includes("severe")) tr.push("TR severe"); else if(tricuspid.includes("moderate")) tr.push("TR moderate"); else if(tricuspid.includes("mild")) tr.push("TR mild");
+  }
+  let tvMean=safeNumFromTextV32(tricuspid,/(?:mean|mg)\s*([0-9.,]+)/);
+  if(tvMean!==null){
+    if(tvMean<2) tr.push("TS mild"); else if(tvMean<=6) tr.push("TS moderate"); else tr.push("TS severe");
+  }
+  if(tr.length) out.push(tr.join(", "));
+
+  const p=[];
+  let prGrad=safeNumFromTextV32(pulmonal,/(?:pr\s*)?(?:gradient|grad)\s*([0-9.,]+)/);
+  if(prGrad!==null){
+    if(prGrad<10) p.push("PR mild"); else if(prGrad<30) p.push("PR moderate"); else p.push("PR severe");
+  } else if(pulmonal.includes("pr")){
+    if(pulmonal.includes("severe")) p.push("PR severe"); else if(pulmonal.includes("moderate")) p.push("PR moderate"); else if(pulmonal.includes("mild")) p.push("PR mild");
+  }
+  let psVmax=safeNumFromTextV32(pulmonal,/(?:ps\s*)?vmax\s*([0-9.,]+)/);
+  if(psVmax!==null){
+    if(psVmax<3) p.push("PS mild"); else if(psVmax<=4) p.push("PS moderate"); else p.push("PS severe");
+  }
+  if(p.length) out.push(p.join(", "));
+  return out;
+}
+function getKontrakLV(){
+  const ef=num("ef");
+  if(ef===null) return "";
+  if(ef>=55) return `Baik, EF ${ef} %`;
+  if(ef>=45) return `Menurun ringan, EF ${ef} %`;
+  if(ef>=30) return `Menurun sedang, EF ${ef} %`;
+  return `Menurun berat, EF ${ef} %`;
+}
+function getFungsiSistolikLV(){
+  const ef=num("ef");
+  if(ef===null) return "";
+  if(ef>=55) return `Fungsi sistolik global LV baik, EF ${ef} %`;
+  if(ef>=45) return `Fungsi sistolik global LV menurun ringan, EF ${ef} %`;
+  if(ef>=30) return `Fungsi sistolik global LV menurun sedang, EF ${ef} %`;
+  return `Fungsi sistolik global LV menurun berat, EF ${ef} %`;
+}
+function getKontrakRV(){
+  const tapse=num("tapse");
+  if(tapse===null) return "";
+  return tapse>=1.7 ? `Baik, TAPSE ${tapse} cm` : `Menurun, TAPSE ${tapse} cm`;
+}
+function getKontrakRVConclusion(){
+  const tapse=num("tapse");
+  if(tapse===null) return "";
+  return tapse>=1.7 ? "Kontraktilitas RV baik" : "Kontraktilitas RV menurun";
+}
+function updateClinicalCalculatedFields(){
+  refreshRWT();
+  if(document.getElementById("kontrak_lv")) set("kontrak_lv",getKontrakLV());
+  if(document.getElementById("kontrak_rv")) set("kontrak_rv",getKontrakRV());
+  if(document.getElementById("kontraktilitas_rv")) set("kontraktilitas_rv",getKontrakRVConclusion());
+  const valves=getValveItems();
+  if(document.getElementById("katup_summary")) setTextAreaV32("katup_summary", valves.length ? valves.map(x=>"- "+x).join("\n") : "- Katup - katup baik");
+}
+function buildAutoSummaryFinal(){
+  updateClinicalCalculatedFields();
+  const lines=[];
+  const dimensi=val("dimensi"), sistolik=getFungsiSistolikLV(), segmentasi=val("segmentasi"), lvh=getLVH(), diastolic=getDiastolicGrade(), valves=getValveItems(), rv=getKontrakRVConclusion();
+  if(dimensi && dimensi!=="dbn") lines.push(dimensi);
+  if(sistolik) lines.push(sistolik);
+  if(segmentasi) lines.push(segmentasi);
+  if(lvh && lvh!=="LVH (-)" && lvh!=="(-)"){
+    if(diastolic && !diastolic.includes("normal")) lines.push(`${lvh} dengan ${diastolic}`); else lines.push(lvh);
+  } else if(diastolic && !diastolic.includes("normal")) lines.push(diastolic.charAt(0).toUpperCase()+diastolic.slice(1));
+  if(valves.length) valves.forEach(v=>lines.push(v)); else lines.push("Katup - katup baik");
+  if(rv) lines.push(rv);
+  const seen=new Set();
+  return lines.filter(x=>{x=String(x||"").trim(); if(!x||seen.has(x)) return false; seen.add(x); return true;}).map(x=>"- "+x).join("\n");
+}
+function forceFinalization(){
+  if(typeof syncAorticValve==="function") syncAorticValve();
+  updateClinicalCalculatedFields();
+  const type=(typeof getClinicalType==="function") ? getClinicalType() : "auto";
+  const locked=document.getElementById("lockConclusion") && document.getElementById("lockConclusion").checked;
+  if(type==="manual"){
+    if(!val("kesimpulan_final")) setTextAreaV32("kesimpulan_final",buildAutoSummaryFinal());
+  } else if(!locked || !val("kesimpulan_final")) setTextAreaV32("kesimpulan_final",buildAutoSummaryFinal());
+  else setTextAreaV32("kesimpulan_final",val("kesimpulan_final"));
+}
+function renderWordPreviewFinal(){
+  forceFinalization();
+  const safe=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const mm=id=>(typeof cmToMmValue==="function") ? cmToMmValue(val(id)) : val(id);
+  const rs=(val("rumah_sakit")==="adnaan") ? "RSUD dr. Adnaan WD Payakumbuh" : "RSI Ibnu Sina YARSI Payakumbuh";
+  const template=(typeof activeTemplateFile==="function") ? activeTemplateFile() : "";
+  const box=document.getElementById("reportPreview");
+  if(!box) return;
+  box.innerHTML=`
+  <b>${safe(rs)}</b><br><b>Template Word:</b> ${safe(template)}<br><hr>
+  <b>Nama:</b> ${safe(val("nama"))} | <b>Umur:</b> ${safe(val("umur"))} th | <b>JK:</b> ${safe(val("jenis_kelamin"))}<br>
+  <b>No RM:</b> ${safe(val("no_rm"))} | <b>Tanggal:</b> ${safe(val("tgl_periksa"))}<br>
+  <b>Diagnosis:</b> ${safe(val("diagnosis"))}<br><hr>
+  <b>Aorta:</b> ${safe(mm("aorta"))} mm | <b>LA:</b> ${safe(mm("la"))} mm | <b>LV EDD:</b> ${safe(mm("lv_edd"))} mm | <b>LV ESD:</b> ${safe(mm("lv_esd"))} mm<br>
+  <b>EF:</b> ${safe(val("ef"))} % | <b>IVSD:</b> ${safe(mm("ivsd"))} mm | <b>RWT:</b> ${safe(val("rwt"))} | <b>LVMI:</b> ${safe(val("lvmi"))}<br>
+  <b>LVPWd:</b> ${safe(mm("lvpw"))} mm | <b>TAPSE:</b> ${safe(mm("tapse"))} mm<br><hr>
+  <b>Katup Aorta:</b><br>${safe(val("katup_aorta")).replace(/\n/g,"<br>")}<br>
+  <b>Katup Mitral:</b><br>${safe(val("katup_mitral")).replace(/\n/g,"<br>")}<br>
+  <b>Katup Trikuspid:</b><br>${safe(val("katup_trikuspid")).replace(/\n/g,"<br>")}<br>
+  <b>Katup Pulmonal:</b><br>${safe(val("katup_pulmonal")).replace(/\n/g,"<br>")}<br><hr>
+  <b>Kesimpulan Final:</b><br>${safe(val("kesimpulan_final")).replace(/\n/g,"<br>")}
+  `;
+}
+function previewData(){
+  renderWordPreviewFinal();
+  if(document.getElementById("status")){
+    document.getElementById("status").className="result ok";
+    document.getElementById("status").innerHTML="<b>Preview final dibuat.</b> Kesimpulan katup, LVH, dan auto summary sudah difinalisasi.";
+  }
+}
+function renderReportPreview(){ renderWordPreviewFinal(); }
+
+
+// ===== v33 override: mm input + tolerant valve parsing =====
+function normalizeNewlinesV33(s){ return String(s||"").replace(/\\n/g, "\n"); }
+function setTextAreaV33(id, text){ const el=document.getElementById(id); if(el) el.value=normalizeNewlinesV33(text); }
+function parseNumLooseV33(x){
+  if(x===null || x===undefined) return null;
+  const m = String(x).replace(",",".").match(/-?\d+(?:\.\d+)?/);
+  if(!m) return null;
+  const n = parseFloat(m[0]);
+  return isNaN(n) ? null : n;
+}
+function safeNumFromTextV33(text, patterns){
+  const t = String(text||"").toLowerCase().replace(/,/g,".");
+  const arr = Array.isArray(patterns) ? patterns : [patterns];
+  for(const rgx of arr){
+    const m = t.match(rgx);
+    if(m && m[1]!==undefined){
+      const n = parseNumLooseV33(m[1]);
+      if(n!==null) return n;
+    }
+  }
+  return null;
+}
+function mmValue(id){
+  const n = parseNumLooseV33(val(id));
+  return n===null ? "" : String(n).replace(/\.0$/,"");
+}
+function cmToMmValue(x){
+  // v33: major dimensions are input directly in mm.
+  const n = parseNumLooseV33(x);
+  return n===null ? "" : String(n).replace(/\.0$/,"");
+}
+function getRWTCalculated(){
+  const lvpw=parseNumLooseV33(val("lvpw"));
+  const lvdd=parseNumLooseV33(val("lv_edd"));
+  if(lvpw===null || lvdd===null || lvdd===0) return "";
+  return ((2*lvpw)/lvdd).toFixed(2);
+}
+function refreshRWT(){
+  const r=getRWTCalculated();
+  if(r && document.getElementById("rwt")) set("rwt",r);
+  return r;
+}
+function getGenderShort(){
+  const jk=(val("jenis_kelamin")||"").toLowerCase();
+  if(jk.includes("p") || jk.includes("wanita") || jk.includes("female")) return "P";
+  return "L";
+}
+function lvmiThreshold(){ return getGenderShort()==="P" ? 95 : 115; }
+function getLVH(){
+  const mode=val("lvhMode");
+  if(mode==="manual") return val("lvhManual");
+  if(mode && mode!=="auto") return mode;
+  refreshRWT();
+  const lvmi=parseNumLooseV33(val("lvmi"));
+  const rwt=parseNumLooseV33(val("rwt"));
+  if(lvmi===null || rwt===null) return "";
+  const highMass=lvmi>lvmiThreshold();
+  const highRwt=rwt>0.42;
+  if(!highMass && !highRwt) return "LVH (-)";
+  if(!highMass && highRwt) return "LVH (+) konsentrik remodelling";
+  if(highMass && highRwt) return "LVH (+) konsentrik hipertrofi";
+  if(highMass && !highRwt) return "LVH (+) eksentrik hipertrofi";
+  return "";
+}
+function getDiastolicGrade(){
+  const ee=parseNumLooseV33(val("ee"));
+  const ea=parseNumLooseV33(val("ea"));
+  const dt=parseNumLooseV33(val("dt"));
+  if(ee===null && ea===null && dt===null) return "";
+  if(ea!==null && ea>=2) return "fungsi diastolic LV gangguan restriktif (Grade III)";
+  if(ee!==null && ee>=14) return "fungsi diastolic LV gangguan kompliens (Grade II)";
+  if(ea!==null && ea<0.8) return "fungsi diastolic LV gangguan relaksasi (Grade I)";
+  if(ee!==null && ee>=10 && ee<14) return "fungsi diastolic LV gangguan relaksasi (Grade I)";
+  if(ee!==null && ee<10) return "fungsi diastolic LV normal";
+  return "";
+}
+function mvaAverageFromMitralV33(text){
+  const t=String(text||"").toLowerCase().replace(/,/g,".");
+  const vti=safeNumFromTextV33(t,[
+    /mva\s*\(?\s*vti\s*\)?\s*[:=]?\s*([0-9.]+)/,
+    /vti\s*[:=]?\s*([0-9.]+)\s*(?:cm2|cm²)?/,
+    /mva\s+by\s+vti\s*[:=]?\s*([0-9.]+)/
+  ]);
+  const plan=safeNumFromTextV33(t,[
+    /(?:planimetri|planimetry|plan)\s*\)?\s*[:=]?\s*([0-9.]+)/,
+    /mva\s*\(?\s*(?:planimetri|planimetry|plan)\s*\)?\s*[:=]?\s*([0-9.]+)/
+  ]);
+  const generic=safeNumFromTextV33(t,[
+    /mva\s*[:=]?\s*([0-9.]+)\s*(?:cm2|cm²)?/
+  ]);
+  const vals=[];
+  if(vti!==null) vals.push(vti);
+  if(plan!==null) vals.push(plan);
+  if(vals.length) return vals.reduce((a,b)=>a+b,0)/vals.length;
+  return generic;
+}
+function getValveItems(){
+  const out=[];
+  const mitral=(val("katup_mitral")||"").toLowerCase();
+  const aorta=(val("katup_aorta")||"").toLowerCase();
+  const tricuspid=(val("katup_trikuspid")||"").toLowerCase();
+  const pulmonal=(val("katup_pulmonal")||"").toLowerCase();
+
+  const m=[];
+  let mrVC=safeNumFromTextV33(mitral,[
+    /(?:mr\s*)?vc\s*[:=]?\s*([0-9.]+)/,
+    /vena\s*contracta\s*[:=]?\s*([0-9.]+)/,
+    /vc\s*([0-9.]+)/
+  ]);
+  if(mrVC!==null){
+    if(mrVC<0.3) m.push("MR mild");
+    else if(mrVC<0.7) m.push("MR moderate");
+    else m.push("MR severe");
+  } else if(mitral.includes("mr")){
+    if(mitral.includes("severe")) m.push("MR severe");
+    else if(mitral.includes("moderate")) m.push("MR moderate");
+    else if(mitral.includes("mild")) m.push("MR mild");
+  }
+  let mva=mvaAverageFromMitralV33(mitral);
+  if(mva!==null){
+    if(mva>1.5) m.push("MS mild");
+    else if(mva>=1.0) m.push("MS moderate");
+    else m.push("MS severe");
+  }
+  if(m.length) out.push(m.join(", "));
+
+  const a=[];
+  let arPHT=safeNumFromTextV33(aorta,[
+    /(?:ar\s*)?pht\s*[:=]?\s*([0-9.]+)/,
+    /pressure\s*half\s*time\s*[:=]?\s*([0-9.]+)/,
+    /pht\s*([0-9.]+)/
+  ]);
+  if(arPHT===null) arPHT=parseNumLooseV33(val("ar_pht"));
+  if(arPHT!==null){
+    if(arPHT>500) a.push("AR mild");
+    else if(arPHT>=200) a.push("AR moderate");
+    else a.push("AR severe");
+  } else if(aorta.includes("ar")){
+    if(aorta.includes("severe")) a.push("AR severe");
+    else if(aorta.includes("moderate")) a.push("AR moderate");
+    else if(aorta.includes("mild")) a.push("AR mild");
+  }
+  let avVmax=safeNumFromTextV33(aorta,[
+    /(?:ao|av|as|aortic)?\s*vmax\s*[:=]?\s*([0-9.]+)/,
+    /vmax\s*[:=]?\s*([0-9.]+)\s*m\/s/,
+    /([0-9.]+)\s*m\/s/
+  ]);
+  if(avVmax===null) avVmax=parseNumLooseV33(val("ao_vmax"));
+  if(avVmax!==null && avVmax>0){
+    if(avVmax<3) a.push("AS mild");
+    else if(avVmax<=4) a.push("AS moderate");
+    else a.push("AS severe");
+  }
+  if(a.length) out.push(a.join(", "));
+
+  const tr=[];
+  let trVmax=safeNumFromTextV33(tricuspid,[
+    /tr\s*vmax\s*[:=]?\s*([0-9.]+)/,
+    /vmax\s*[:=]?\s*([0-9.]+)\s*m\/s/,
+    /([0-9.]+)\s*m\/s/
+  ]);
+  if(trVmax!==null){
+    const tvg=Math.round(4*trVmax*trVmax);
+    if(trVmax>3.4) tr.push(`TR severe, TVG ${tvg} mmHg, high probability PH`);
+    else if(trVmax>=2.9) tr.push(`TR moderate, TVG ${tvg} mmHg, intermediate probability PH`);
+    else tr.push(`TR mild, TVG ${tvg} mmHg, low probability PH`);
+  } else if(tricuspid.includes("tr")){
+    if(tricuspid.includes("severe")) tr.push("TR severe");
+    else if(tricuspid.includes("moderate")) tr.push("TR moderate");
+    else if(tricuspid.includes("mild")) tr.push("TR mild");
+  }
+  let tvMean=safeNumFromTextV33(tricuspid,[
+    /(?:mean|mg|mean\s*gradient)\s*[:=]?\s*([0-9.]+)/
+  ]);
+  if(tvMean!==null){
+    if(tvMean<2) tr.push("TS mild");
+    else if(tvMean<=6) tr.push("TS moderate");
+    else tr.push("TS severe");
+  }
+  if(tr.length) out.push(tr.join(", "));
+
+  const p=[];
+  let prGrad=safeNumFromTextV33(pulmonal,[
+    /(?:pr\s*)?(?:gradient|grad)\s*[:=]?\s*([0-9.]+)/,
+    /pr\s*[:=]?\s*([0-9.]+)/
+  ]);
+  if(prGrad!==null){
+    if(prGrad<10) p.push("PR mild");
+    else if(prGrad<30) p.push("PR moderate");
+    else p.push("PR severe");
+  } else if(pulmonal.includes("pr")){
+    if(pulmonal.includes("severe")) p.push("PR severe");
+    else if(pulmonal.includes("moderate")) p.push("PR moderate");
+    else if(pulmonal.includes("mild")) p.push("PR mild");
+  }
+  let psVmax=safeNumFromTextV33(pulmonal,[
+    /(?:ps\s*)?vmax\s*[:=]?\s*([0-9.]+)/,
+    /([0-9.]+)\s*m\/s/
+  ]);
+  if(psVmax!==null){
+    if(psVmax<3) p.push("PS mild");
+    else if(psVmax<=4) p.push("PS moderate");
+    else p.push("PS severe");
+  }
+  if(p.length) out.push(p.join(", "));
+  return out;
+}
+function getKontrakLV(){
+  const ef=parseNumLooseV33(val("ef"));
+  if(ef===null) return "";
+  if(ef>=55) return `Baik, EF ${ef} %`;
+  if(ef>=45) return `Menurun ringan, EF ${ef} %`;
+  if(ef>=30) return `Menurun sedang, EF ${ef} %`;
+  return `Menurun berat, EF ${ef} %`;
+}
+function getFungsiSistolikLV(){
+  const ef=parseNumLooseV33(val("ef"));
+  if(ef===null) return "";
+  if(ef>=55) return `Fungsi sistolik global LV baik, EF ${ef} %`;
+  if(ef>=45) return `Fungsi sistolik global LV menurun ringan, EF ${ef} %`;
+  if(ef>=30) return `Fungsi sistolik global LV menurun sedang, EF ${ef} %`;
+  return `Fungsi sistolik global LV menurun berat, EF ${ef} %`;
+}
+function getKontrakRV(){
+  const tapse=parseNumLooseV33(val("tapse"));
+  if(tapse===null) return "";
+  return tapse>=17 ? `Baik, TAPSE ${tapse} mm` : `Menurun, TAPSE ${tapse} mm`;
+}
+function getKontrakRVConclusion(){
+  const tapse=parseNumLooseV33(val("tapse"));
+  if(tapse===null) return "";
+  return tapse>=17 ? "Kontraktilitas RV baik" : "Kontraktilitas RV menurun";
+}
+function updateClinicalCalculatedFields(){
+  refreshRWT();
+  if(document.getElementById("kontrak_lv")) set("kontrak_lv",getKontrakLV());
+  if(document.getElementById("kontrak_rv")) set("kontrak_rv",getKontrakRV());
+  if(document.getElementById("kontraktilitas_rv")) set("kontraktilitas_rv",getKontrakRVConclusion());
+  const valves=getValveItems();
+  if(document.getElementById("katup_summary")) setTextAreaV33("katup_summary", valves.length ? valves.map(x=>"- "+x).join("\n") : "- Katup - katup baik");
+}
+function buildAutoSummaryFinal(){
+  updateClinicalCalculatedFields();
+  const lines=[];
+  const dimensi=val("dimensi");
+  const sistolik=getFungsiSistolikLV();
+  const segmentasi=val("segmentasi");
+  const lvh=getLVH();
+  const diastolic=getDiastolicGrade();
+  const valves=getValveItems();
+  const rv=getKontrakRVConclusion();
+  if(dimensi && dimensi!=="dbn") lines.push(dimensi);
+  if(sistolik) lines.push(sistolik);
+  if(segmentasi) lines.push(segmentasi);
+  if(lvh && lvh!=="LVH (-)" && lvh!=="(-)"){
+    if(diastolic && !diastolic.includes("normal")) lines.push(`${lvh} dengan ${diastolic}`);
+    else lines.push(lvh);
+  } else if(diastolic && !diastolic.includes("normal")) lines.push(diastolic.charAt(0).toUpperCase()+diastolic.slice(1));
+  if(valves.length) valves.forEach(v=>lines.push(v));
+  else lines.push("Katup - katup baik");
+  if(rv) lines.push(rv);
+  const seen=new Set();
+  return lines.filter(x=>{
+    x=String(x||"").trim();
+    if(!x || seen.has(x)) return false;
+    seen.add(x);
+    return true;
+  }).map(x=>"- "+x).join("\n");
+}
+function forceFinalization(){
+  if(typeof syncAorticValve==="function") syncAorticValve();
+  updateClinicalCalculatedFields();
+  const type=(typeof getClinicalType==="function") ? getClinicalType() : "auto";
+  const locked=document.getElementById("lockConclusion") && document.getElementById("lockConclusion").checked;
+  if(type==="manual"){
+    if(!val("kesimpulan_final")) setTextAreaV33("kesimpulan_final",buildAutoSummaryFinal());
+  } else if(!locked || !val("kesimpulan_final")) setTextAreaV33("kesimpulan_final",buildAutoSummaryFinal());
+  else setTextAreaV33("kesimpulan_final",val("kesimpulan_final"));
+}
+function renderWordPreviewFinal(){
+  forceFinalization();
+  const safe=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const rs=(val("rumah_sakit")==="adnaan") ? "RSUD dr. Adnaan WD Payakumbuh" : "RSI Ibnu Sina YARSI Payakumbuh";
+  const template=(typeof activeTemplateFile==="function") ? activeTemplateFile() : "";
+  const box=document.getElementById("reportPreview");
+  if(!box) return;
+  box.innerHTML=`
+    <b>${safe(rs)}</b><br><b>Template Word:</b> ${safe(template)}<br><hr>
+    <b>Nama:</b> ${safe(val("nama"))} | <b>Umur:</b> ${safe(val("umur"))} th | <b>JK:</b> ${safe(val("jenis_kelamin"))}<br>
+    <b>No RM:</b> ${safe(val("no_rm"))} | <b>Tanggal:</b> ${safe(val("tgl_periksa"))}<br>
+    <b>Diagnosis:</b> ${safe(val("diagnosis"))}<br><hr>
+    <b>Aorta:</b> ${safe(cmToMmValue(val("aorta")))} mm | <b>LA:</b> ${safe(cmToMmValue(val("la")))} mm | <b>LV EDD:</b> ${safe(cmToMmValue(val("lv_edd")))} mm | <b>LV ESD:</b> ${safe(cmToMmValue(val("lv_esd")))} mm<br>
+    <b>EF:</b> ${safe(val("ef"))} % | <b>IVSD:</b> ${safe(cmToMmValue(val("ivsd")))} mm | <b>RWT:</b> ${safe(val("rwt"))} | <b>LVMI:</b> ${safe(val("lvmi"))}<br>
+    <b>LVPWd:</b> ${safe(cmToMmValue(val("lvpw")))} mm | <b>TAPSE:</b> ${safe(cmToMmValue(val("tapse")))} mm<br><hr>
+    <b>Katup Aorta:</b><br>${safe(val("katup_aorta")).replace(/\n/g,"<br>")}<br>
+    <b>Katup Mitral:</b><br>${safe(val("katup_mitral")).replace(/\n/g,"<br>")}<br>
+    <b>Katup Trikuspid:</b><br>${safe(val("katup_trikuspid")).replace(/\n/g,"<br>")}<br>
+    <b>Katup Pulmonal:</b><br>${safe(val("katup_pulmonal")).replace(/\n/g,"<br>")}<br><hr>
+    <b>Kesimpulan Final:</b><br>${safe(val("kesimpulan_final")).replace(/\n/g,"<br>")}
+  `;
+}
+function previewData(){
+  renderWordPreviewFinal();
+  if(document.getElementById("status")){
+    document.getElementById("status").className="result ok";
+    document.getElementById("status").innerHTML="<b>Preview final dibuat.</b> v33 mm input + parsing toleran sudah aktif.";
+  }
+}
+function renderReportPreview(){ renderWordPreviewFinal(); }
+
+</script>
+</body></html>
